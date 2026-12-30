@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+root=$(dirname "$0")
+python="$root/.venv/bin/python"
+
+if [ "${1-}" = install ]; then
+    if [ "$#" -ne 1 ]; then
+        echo "Usage: ./muter install" >&2
+        exit 2
+    fi
+    if [ ! -x "$python" ] || [ ! -x "$root/.venv/bin/pip" ]; then
+        python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else "Muter needs Python 3.11 or newer.")'
+        python3 -m venv "$root/.venv"
+    fi
+    "$python" -m pip install -r "$root/code/requirements.txt"
+    echo "Installed. Run ./muter setup to search for devices, or see SETUP.md to configure Muter by hand."
+    exit 0
+fi
+
+if [ ! -x "$python" ]; then
+    echo "Run ./muter install first. See SETUP.md for requirements." >&2
+    exit 1
+fi
+exec "$python" "$root/code/muter.py" "$@"

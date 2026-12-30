@@ -1,0 +1,43 @@
+name = "Arcam AVR380, AVR450, or AVR750 receiver"
+maker = "Arcam"
+role = "audio"
+models = ["AVR380", "AVR450", "AVR750"]
+years = "2013–2016"
+match = ['^AVR ?(380|450|750)$']
+status = "reported"
+sources = ["github.com/elupus/arcam_fmj (the mute codes for each model)"]
+cable = "None over the network. Or a null-modem serial cable."
+setup = """
+In the receiver's setup menus, turn on Control. The network may be off in standby.
+"""
+notes = """
+Like kind = "arcam-hda", but with another code for mute.
+"""
+
+[link]
+kind = "serial"
+baud = 38400
+timeout = 1
+gap = 0.05
+network_port = 50000
+
+[format]
+kind = "hex"
+reply_length = [4, 6]
+done = '^21 \w\w \w\w 00( \w\w)* 0D$'
+chatty = true
+
+[commands]
+mute_on = "21 01 08 02 10 77 0D"
+mute_off = "21 01 08 02 10 78 0D"
+volume = "21 01 0D 01 {level:02X} 0D"
+volume_up = "21 01 08 02 10 10 0D"
+volume_down = "21 01 08 02 10 11 0D"
+
+[queries]
+mute = { send = "21 01 0E 01 F0 0D", reply = '^21 01 0E 00 01 (0[01]) 0D$', on = "00" }
+volume = { send = "21 01 0D 01 F0 0D", reply = '^21 01 0D 00 01 (\w\w) 0D$', base = 16 }
+power = { send = "21 01 00 01 F0 0D", reply = '^21 01 00 00 01 (\w\w) 0D$', on = "01" }
+
+[volume]
+range = [0, 99]

@@ -1,0 +1,50 @@
+name = "Anthem MRX x40 receiver or AVM 70/90 processor, over the network or RS-232"
+maker = "Anthem"
+role = "audio"
+models = ["MRX 540", "MRX 740", "MRX 1140", "AVM 70", "AVM 90"]
+years = "2019 on"
+match = ['^MRX ?(5|7|11)40', '^AVM ?(70|90)']
+status = "reported"
+sources = [
+    "github.com/nugget/python-anthemav (Z1MUT, Z1PVOL, Z1POW, and their replies)",
+    "https://docs.harnessautomation.com/gem/admin/drivers/anthem_mrx",
+]
+cable = "None over the network. Or a straight serial cable."
+setup = """
+In the receiver's network settings, turn on IP control in standby. Older Anthems (MRX x20, MRX x10, AVM 60) set the
+volume in decibels, so only mute works with them. Or use cec.
+"""
+notes = """
+Commands end in a semicolon. The receiver doesn't answer every command, so Muter asks for its state instead
+(confirms = false). The volume is a percentage, 0 to 100.
+"""
+
+[link]
+kind = "serial"
+baud = 115200
+timeout = 1
+gap = 0.05
+network_port = 14999
+
+[format]
+kind = "text"
+after = ";"
+reply_end = ";"
+strip = "; \r\n"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "Z1MUT1"
+mute_off = "Z1MUT0"
+volume = "Z1PVOL{level}"
+power_on = "Z1POW1"
+power_off = "Z1POW0"
+
+[queries]
+mute = { send = "Z1MUT?", reply = '^Z1MUT([01])$', on = "1" }
+volume = { send = "Z1PVOL?", reply = '^Z1PVOL(\d+)$' }
+power = { send = "Z1POW?", reply = '^Z1POW(\d)$', on = "1" }
+
+[volume]
+range = [0, 100]

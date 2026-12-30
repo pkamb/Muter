@@ -1,0 +1,1 @@
+"""Muter's own detector."""

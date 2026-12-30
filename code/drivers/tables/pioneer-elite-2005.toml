@@ -1,0 +1,56 @@
+name = "Pioneer Elite plasma, 2005 (PRO-1010HD, PRO-810HD, PRO-1410HD)"
+maker = "Pioneer"
+models = ["PRO-1010HD", "PRO-810HD", "PRO-1410HD"]
+years = "2005"
+match = ['^PRO-(8|10|14)10HD']
+status = "documented"
+sources = [
+    "Pioneer, Elite Plasma Display RS-232C Control, PRO-1010HD & PRO-810HD, March 2005 (kurolegacy.site44.com)",
+    "https://kurolegacy.site44.com/Doco/Manuals/PRO-810HD,1010HD%20Commands.pdf",
+]
+cable = "A straight serial cable. The PRO-1410HD needs a null-modem (crossed) one."
+setup = """
+The serial port ignores commands at first. In the Integrator menu (MENU, then POWER within 3 seconds), set UART SELECT
+to 9600bps(232C), not 9600bps(SR+).
+"""
+notes = """
+These TVs show nothing on screen for these commands, whatever volume_bar says. They can't be asked about mute or
+volume, turn the picture off, or show a small picture on command. Later Pioneers answer XXX when there's nothing to
+change, which is how Muter can tell that you unmuted with the remote. The table assumes that these do too.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 2
+
+[format]
+kind = "text"
+before = "\u0002**"
+after = "\u0003"
+reply_end = "\u0003"
+strip = "\u0002\u0003"
+done = "{sent}"
+already = "XXX"
+refused = "ERR"
+
+[commands]
+mute_on = "AMTS01"
+mute_off = "AMTS00"
+volume = "VOL{level:03d}"
+volume_up = "VOLUP1"
+volume_down = "VOLDW1"
+messages_off = "OSDS00"
+messages_on = "OSDS01"
+power_on = "PON"
+power_off = "POF"
+
+[volume]
+range = [0, 60]
+
+[inputs]
+"input 1" = "INPS01"
+"input 2" = "INPS02"
+"input 3" = "INPS03"
+"input 4" = "INPS04"
+"input 5" = "INPS05"

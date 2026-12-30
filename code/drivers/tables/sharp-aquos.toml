@@ -1,0 +1,65 @@
+name = "Sharp AQUOS over RS-232C or IP (LC-52D64U, LC-70LE632U, LC-60UD27U, and similar)"
+maker = "Sharp"
+models = ["LC-37D64U", "LC-42D64U", "LC-46D64U", "LC-52D64U", "LC-46LE830U", "LC-52LE830U", "LC-60LE830U",
+          "LC-70LE632U", "LC-60LE650U", "LC-70LE650U", "LC-80LE650U", "LC-60UD27U", "LC-70UD27U"]
+years = "2007–2018"
+match = ['^LC-?\d{2}[A-Z]{1,2}\d{2,3}[A-Z]?']
+status = "documented"
+sources = [
+    "Sharp LC-37D64U manual, pages 38 and 39 (manualsdir.com)",
+    "Sharp LC-70LE632U manual, pages 65 and 66 (manualslib.com)",
+    "github.com/jmoore987/sharp_aquos_rc (the network login and command maps)",
+    "https://www.opweb.de/pdf/sharp--lc-52dh77s--user--ID11549.pdf#page=40",
+]
+cable = "None over the network. Or a null-modem (crossed) serial cable."
+setup = """
+For the network, open MENU > Initial Setup > Internet Setup > Network Setup > IP Control Setup (AQUOS Remote Control
+on some TVs), and turn it on. Set host, and also port, user, and password if the TV shows others than 10002 and none.
+"""
+notes = """
+The table also fits the Pioneer Elite LCDs that Sharp made. The volume is 0 to 60 on most, and 0 to 100 on the 2016
+UD27 models. European and Japanese TVs use other codes for some inputs, such as IRCO11F4 for HDMI 1 in Europe. There
+are no commands to turn the picture off, dim it, or show two. The TV closes an idle network connection after 3 minutes,
+and Muter opens it again.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 2
+network_port = 10002
+login = ["{user}\r", "{password}\r"]
+
+[format]
+kind = "text"
+after = "\r"
+reply_end = "\r"
+done = "OK"
+refused = "ERR"
+
+[commands]
+mute_on = "MUTE1   "
+mute_off = "MUTE2   "
+volume = "VOLM{level:<4}"
+power_on = "POWR1   "
+power_off = "POWR0   "
+
+[queries]
+mute = { send = "MUTE?   ", reply = '^([12])$', on = "1" }
+volume = { send = "VOLM?   ", reply = '^(\d+)$' }
+power = { send = "POWR?   ", reply = '^(\d)$', on = "1" }
+input = { send = "IAVD?   ", reply = '^(\d+)$' }
+
+[volume]
+range = [0, 60]
+
+[inputs]
+tv = "ITVD0   "
+hdmi1 = { send = "IAVD1   ", is = "1" }
+hdmi2 = { send = "IAVD2   ", is = "2" }
+hdmi3 = { send = "IAVD3   ", is = "3" }
+hdmi4 = { send = "IAVD4   ", is = "4" }
+component = { send = "IAVD5   ", is = "5" }
+video1 = { send = "IAVD6   ", is = "6" }
+video2 = { send = "IAVD7   ", is = "7" }
+pc = { send = "IAVD8   ", is = "8" }

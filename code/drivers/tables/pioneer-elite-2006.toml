@@ -1,0 +1,90 @@
+name = "Pioneer Elite plasma (PRO-940HD, PRO-1140HD, PRO-1540HD)"
+maker = "Pioneer"
+models = ["PRO-940HD", "PRO-1140HD", "PRO-1540HD", "PDP-4270HD", "PDP-5070HD"]  # the PDPs: same generation, not tried
+years = "2006–2007"
+match = ['^PRO-(9|11|15)40HD', '^PDP-(42|50)70HD']
+status = "tested"
+tested = "PRO-940HD, December 2026: mute, picture off, picture-in-picture in each corner, side by side, swap, messages off"
+sources = [
+    "Pioneer's RS-232 command list for the PRO-1540HD, PRO-1140HD, and PRO-940HD",
+    "Each command tried on a PRO-940HD",
+]
+cable = """
+A serial cable. Pioneer's manuals say a straight one, but the PRO-940HD that was tested needed a null-modem (crossed)
+one.
+"""
+setup = """
+The serial port ignores commands at first. With the TV in standby, press HOME MENU on the remote, and then the TV's
+own power button within 3 seconds. In the Integrator menu that opens, set SR+ to OFF. Press HOME MENU to leave.
+"""
+notes = """
+The TV answers XXX when there's nothing to change, such as muting while muted. That's how Muter can tell that you
+unmuted with the remote. Use mute for sound control. The TV can't report a starting volume for automatic lowering.
+Asking for the input shows a banner, so Muter doesn't ask.
+The ad can come from any input, but the picture beside it can only be the antenna input. So Muter's card needs an RF
+modulator. The sound is the big picture's, or the left one's. Send only the commands listed here, since others can
+reset the TV.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1.5  # it mostly answers at once, but the odd answer is a second late
+
+[format]
+kind = "text"
+before = "\u0002**"  # STX, then ** for any display ID
+after = "\u0003"     # ETX
+reply_end = "\u0003"
+strip = "\u0002\u0003"
+done = "{sent}"
+already = "XXX"
+refused = "ERR"
+
+[commands]
+mute_on = "AMTS01"
+mute_off = "AMTS00"
+volume = "VOL{level:03d}"
+volume_up = "VOLUP1"
+volume_down = "VOLDW1"
+blank_on = "VMTS01"   # the picture goes black and the sound stays
+blank_off = "VMTS00"
+messages_off = "OSDS00"
+messages_on = "OSDS01"
+power_on = "PON"
+power_off = "POF"
+
+[volume]
+range = [0, 60]
+
+[screen]
+blank = "video"
+
+[inputs]
+"input 1" = "INPS01"
+"input 2" = "INPS02"
+"input 3" = "INPS03"
+"input 4" = "INPS04"
+"input 5" = "INPS05"  # HDMI
+"input 6" = "INPS06"  # HDMI
+"input 7" = "INPS07"  # PC
+antenna = "INA"
+"antenna b" = "INB"
+
+[pip]
+# The small picture starts as the antenna input, so Muter swaps the two to make the ad the small one.
+places = { bottom-right = "MSTS02", top-right = "MSTS03", top-left = "MSTS04", bottom-left = "MSTS05" }
+off = "MSTS00"
+swap = "MSTS08"
+timeout = 3  # it answers once the picture has changed
+small = "other"
+shows = ["antenna"]
+
+[split]
+off = "MSTS00"
+swap = "MSTS08"
+timeout = 3  # it answers once the picture has changed
+ad = "left"  # the input being watched goes on the left
+shows = ["antenna"]
+# The main picture's size: MSTS01 is the TV's own default.
+sizes = { equal = "MSTS06", ad-big = "MSTS07" }

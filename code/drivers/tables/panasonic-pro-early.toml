@@ -1,0 +1,50 @@
+name = "Panasonic professional plasma, early (TH-42PHD8, TH-50PF20, and similar)"
+maker = "Panasonic"
+models = ["TH-42PHD6", "TH-50PHD6", "TH-42PHD7", "TH-50PHD7", "TH-42PHD8", "TH-50PHD8", "TH-65PHD8",
+          "TH-42PH9", "TH-50PH9", "TH-42PF9", "TH-50PF9", "TH-42PF20", "TH-50PF20"]
+years = "2003–2009"
+match = ['^TH-\d{2,3}P(HD|HW|H|F|S)[5-9]\b', '^TH-\d{2,3}P[FH]20']
+status = "documented"
+sources = [
+    "Panasonic TH-42PF20/50PF20 operating instructions, page 11 (eu.connect.panasonic.com)",
+    "Panasonic TH-42/50PHD6 operating instructions",
+    "https://eu.connect.panasonic.com/sites/default/files/media/document/2015-03/TH-50PF20-TH-42PF20%20series%20-%20.pdf",
+]
+cable = "A straight serial cable."
+setup = "If the display also has a network port, set Control I/F Select in its Network Setup menu to RS-232C."
+notes = """
+Use sound = "mute". These displays don't report volume, so Muter can't restore the previous level. They also
+don't report mute, so Muter can't tell when you unmute with the remote. In standby, they only answer PON (power on).
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+
+[format]
+kind = "text"
+before = "\u0002"
+after = "\u0003"
+reply_end = "\u0003"
+strip = "\u0002\u0003"
+done = ".+"
+refused = "ER\\d+"
+
+[commands]
+mute_on = "AMT:1"
+mute_off = "AMT:0"
+volume = "AVL:{level:02d}"
+power_on = "PON"
+power_off = "POF"
+
+[volume]
+range = [0, 63]
+
+[inputs]
+"slot 1" = "IMS:SL1"
+video = "IMS:VD1"
+component = "IMS:YP1"
+hdmi = "IMS:HM1"
+dvi = "IMS:DV1"
+pc = "IMS:PC1"

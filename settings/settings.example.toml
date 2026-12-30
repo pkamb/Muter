@@ -1,0 +1,179 @@
+# Copy this file to settings.toml, in this folder. Pick one audio input and uncomment the [[device]] you want Muter to mute.
+# To limit a device to sound only, set jobs = ["sound"] in its block.
+# Replace the sample addresses. Keep name, sound, and other global options above the first [section].
+#
+#   ./muter list KIND    setup notes for one part
+#   ./muter plan         check these settings without contacting equipment
+#
+# Use a separate folder for each TV setup. Files in one folder share keys, recovery, learning, a lock, and a
+# command socket.
+# Set MUTER_SETTINGS for every command that uses that setup, e.g. MUTER_SETTINGS=/path/to/second-tv/settings.toml
+
+# Sound during ads
+
+sound = "mute"      # mute, lower, soften (night or speech mode), or keep
+lower = "10 steps"  # only used with sound = "lower". Requires volume feedback, even for steps.
+# Other values for lower
+#   "50%"       half the current level
+#   "to 8"      level 8 on the device's scale
+#   "to 20%"    20% of maximum
+# Muter won't raise the volume to meet a target or lower it past the device's minimum.
+
+fade_down = 0       # seconds to reach the lower volume
+fade_up = 0         # seconds to restore the original volume
+volume_bar = "auto" # show, hide, or auto, on devices that can hide their own indicators
+# auto requests a visible mute sign at the start and hides it on return. Volume fades show the bar.
+
+# Name of the optional speaker or HomeKit switch. Use a unique name for each TV setup.
+# To rename an installed speaker, rerun its setup script and restart Muter.
+name = "Muter"
+
+# Audio input
+
+[audio_input]
+kind = "line"       # line, airplay, bluetooth, or pipewire. Audio must continue during mute.
+# Required for line. Uncomment card and replace the example with the wired input from arecord -l.
+# Use the card ID alone for device 0, or include a device number as below.
+# card = "USB:1"
+# For bluetooth, run ./muter pair or specify an already paired TV.
+# address = "AA:BB:CC:DD:EE:FF"
+# For pipewire, supply the sink name from wpctl status -n.
+# output = "alsa_output.pci-0000_00_1f.3.hdmi-stereo"
+
+# Devices
+#
+# Uncomment the whole block for each device. The kind selects the driver. Run ./muter list KIND for its options.
+# The following settings belong inside a [[device]] block.
+#
+# jobs = ["sound"]          Any combination of "sound", "screen", and "program" (report the app or title).
+#                           Omitting jobs normally allows all three. Once you explicitly assign "sound",
+#                           only devices with that job can mute. Muter ranks methods, then uses file order.
+# only_input = "hdmi1"      Require this selected input. Set it once on the device that switches sources.
+#                           Run ./muter check to verify the name on this input and check that others say waiting.
+#                           An unknown input blocks muting. This restriction doesn't turn detection on.
+# program_inputs = ["TV"]   On supported receivers, these inputs carry TV sound. Other inputs take the
+#                           receiver out of consideration for sound control. Detection can still run.
+# name = "the den TV"       Label for this device in messages.
+# device_id = "den"         Stable recovery ID if its address changes. Use a new ID for a replacement or zone.
+
+# [[device]]                     # TV on your network
+# kind = "lg-webos"
+# host = "192.0.2.20"
+
+# [[device]]                     # soundbar
+# kind = "sonos"
+# host = "192.0.2.30"
+# jobs = ["sound"]
+
+# [[device]]                     # receiver
+# kind = "denon"
+# host = "192.0.2.31"
+# jobs = ["sound"]
+# program_inputs = ["SAT/CBL", "TV"]
+
+# [[device]]                     # TV with a serial cable
+# kind = "lg-serial"
+# port = "/dev/serial/by-id/your-adapter"    # from ls /dev/serial/by-id. If the TV doesn't answer, try with and
+#                                            # without a null-modem adapter
+
+# [[device]]                     # TV over HDMI-CEC
+# kind = "cec"
+# to = 0                         # 0 for the TV, 5 for a receiver or soundbar
+
+# [[device]]                     # TV over infrared, through a network blaster
+# kind = "ir"
+# brand = "sony"
+# via = "globalcache"
+# host = "192.0.2.70"
+
+# Optional. For a projector add a sound device too, or use sound = "keep" above with a screen effect.
+# [[device]]                     # projector for screen effects
+# kind = "pjlink"
+# host = "192.0.2.60"
+# jobs = ["screen"]
+
+# [[device]]                     # optional Apple TV reporter, alongside the device that mutes
+# kind = "apple-tv"
+# host = "192.0.2.40"
+# jobs = ["program"]
+
+# [[device]]                     # media player in Home Assistant
+# kind = "home-assistant"
+# host = "http://homeassistant.local:8123"
+# entity = "media_player.living_room_receiver"
+
+# When detection turns on
+
+[on_off]
+# speaker    enable detection when a new speaker connection delivers audio (default for airplay and bluetooth)
+# control    wait for a control or ./muter on (default for line and pipewire). Also works with airplay and bluetooth.
+# always     enable detection when Muter starts
+# turn_on = "control"
+
+# After this many hours without audio, return to the startup state. Zero disables the timer.
+# In always mode these timers turn detection back on after someone has switched it off.
+off_when_quiet = 2
+# off_at = "6:00"                # also reset daily at this local time, after any current break
+
+# Controls send commands to Muter
+# The command line is built in. Add a [[control]] block for each additional control.
+
+# [[control]]                    # remote key, or button. ./muter key shows what to put here
+# kind = "key"
+# device = "/dev/input/by-id/usb-remote-event-kbd"
+# key = 28
+# does = "toggle"                # or on, off, show, hide, flip, or a command such as "set screen=pip"
+
+# [[control]]                    # switch in Apple Home or Home Assistant
+# kind = "homekit"
+
+# [[control]]                    # use AirPlay to turn detection on and off while a wired input supplies audio
+# kind = "airplay"
+
+# App restrictions
+
+[apps]
+# These lists limit automatic detection. Fill in one at most. Give the device running the apps the program job.
+# Check the app name with ./muter status while detection is on.
+# listen ignores both app filters and only_input. try and manual hide ignore app filters but respect only_input.
+include = []    # Only in these, such as ["YouTube TV", "MLB"]. If the app isn't known, Muter waits
+exclude = []    # In all but these, such as ["Plex", "Netflix"]. If the app isn't known, Muter can still hide ads
+
+# Picture during ads
+
+[screen]
+# keep      no change
+# dim       darker
+# blank     blank the picture. The sound setting above still applies.
+# switch    another input instead of the ad
+# pip       ad in a small picture, over another input. Few TVs can do this
+# split     ad beside another input. Few TVs can do this
+# On the device with only_input, use keep, dim, or blank. Switching away would break the input check.
+# If blank, pip, or split is unavailable, Muter may use another effect. Review ./muter plan and check.
+kind = "keep"
+# dim = "low"                    # low, medium, or high. Or a share of backlight, such as "30%", on some TVs
+
+# For switch, pip, and split:
+# show = "muter"                 # what to show: "muter" (Muter's own card), a TV input, or "art" on Samsung Frame
+# muter_input = "hdmi2"          # TV input the Raspberry Pi is plugged into, for Muter's card
+# usual_input = "hdmi1"          # input you usually watch, to go back to if the TV can't report its input
+# pip_location = "rotate"        # top-left, top-right, bottom-left, or bottom-right. Or rotate, for the next corner in
+#                                # each break, so a still picture doesn't mark the screen
+# pip_size = "small"             # small, medium, or large, if the TV has sizes
+# split_location = "left"        # ad's side: left or right. The TV decides if you leave this out
+# split_size = "equal"           # equal, ad-big, or ad-small, if the TV has sizes
+
+# [card]                         # picture Muter draws for show = "muter"
+# kind = "right-back"            # "We'll be right back", with how long the break has run
+# bars = true                    # over color bars, instead of black
+
+# Detection
+
+[detector]
+# To replace the default detector, change kind and use the new detector's options.
+kind = "default"
+# ./muter list voter shows the defaults before extra_voters and without_voters are applied.
+# extra_voters = ["treble"]
+# without_voters = ["sports"]
+# effort = "auto"                # low skips voice features, high starts with them, auto checks the hardware.
+#                                # Even high drops them if analysis can't keep up.

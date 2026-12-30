@@ -1,0 +1,85 @@
+name = "LG TV over RS-232C, 2005 to 2007 (50PY2DR, 42PC5D, 32LC7D, Zenith P42W34)"
+maker = "LG"
+brands = ["zenith"]
+models = ["42PX3DBV", "50PX1D", "50PY2DR", "50PY2DRH", "60PY2DR", "42PC5D", "50PC5D", "32LC7D", "37LC7D",
+          "42LC7D", "Z42P3", "P42W34"]
+years = "2005–2007"
+match = ['^\d{2}P[XYC]\d', '^\d{2}L[CB]\d', '^Z\d{2}P\d', '^P\d{2}W\d{2}']
+status = "documented"
+sources = [
+    "LG 50PY2DR manual, pages 118 to 121 (manualslib.com)",
+    "LG 32LC7D manual, pages 93 and 94 (manualslib.com)",
+    "LG 42PX3DBV manual, page 36; LG 50PC5D-UC manual, page 90; Zenith P42W34 manual, page 33",
+    "https://gscs-b2c.lge.com/downloadFile?fileId=KROWM000080489.pdf (an LG manual, page 119)",
+]
+cable = "A null-modem (crossed) serial cable. Three wires are enough."
+setup = """
+Find the Set ID in the TV's OPTION menu. If it isn't 1, set id to it. Zenith TVs may use id = "00".
+"""
+notes = """
+These use the same commands as later LGs, with older input codes. Manuals disagree about mute: 00 mutes the 32LC7D,
+and 01 seems to mute the 50PY2DR. If muting unmutes, set mute = "01" and unmute = "00". The 2006 plasmas can show a
+second picture beside the main one, from the tuner or a video input, so Muter's card can go there through the
+composite input. They also have picture-in-picture, but can't swap the two, so the ad would stay big, and Muter
+doesn't use it. LCDs from these years may not have two pictures. Dimming uses Low Power (jq).
+"""
+
+[fields]
+id = "01"
+mute = "00"
+unmute = "01"
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+
+[format]
+kind = "text"
+after = "\r"
+reply_end = "x"
+done = '\w [0-9a-f]{2} ?OK[0-9a-f]*x'
+refused = '\w [0-9a-f]{2} ?NG[0-9a-f]*x'
+
+[commands]
+mute_on = "ke {id} {mute}"
+mute_off = "ke {id} {unmute}"
+volume = "kf {id} {level:02x}"
+blank_on = "kd {id} 01"
+blank_off = "kd {id} 00"
+messages_off = "kl {id} 00"
+messages_on = "kl {id} 01"
+power_on = "ka {id} 01"
+power_off = "ka {id} 00"
+
+[queries]
+mute = { send = "ke {id} ff", reply = '^e +{id} +OK ?({mute}|{unmute})x$', on = "{mute}" }
+volume = { send = "kf {id} ff", reply = 'OK ?([0-9a-f]{2})x', base = 16 }
+blank = { send = "kd {id} ff", reply = 'OK ?([0-9a-f]{2})x', on = "01" }
+input = { send = "kb {id} ff", reply = 'OK ?([0-9a-f]{2})x' }
+dim = { send = "jq {id} ff", reply = 'OK ?([0-9a-f]{2})x' }
+
+[volume]
+range = [0, 100]
+
+[screen]
+blank = "video"
+dim = { off = { send = "jq {id} 00", is = "00" }, medium = { send = "jq {id} 01", is = "01" } }
+
+[inputs]
+tv = { send = "kb {id} 00", is = "00" }  # digital
+"analog tv" = { send = "kb {id} 01", is = "01" }
+video = { send = "kb {id} 02", is = "02" }  # AV1 on LCDs
+"front video" = { send = "kb {id} 03", is = "03" }  # AV2 on LCDs
+component1 = { send = "kb {id} 04", is = "04" }
+component2 = { send = "kb {id} 05", is = "05" }
+pc = { send = "kb {id} 07", is = "07" }
+hdmi1 = { send = "kb {id} 08", is = "08" }
+hdmi2 = { send = "kb {id} 09", is = "09" }
+
+[split]
+side-by-side = "kn {id} 02"
+off = "kn {id} 00"
+ad = "left"
+source = { tv = "ky {id} 00", "analog tv" = "ky {id} 01", video = "ky {id} 02", "front video" = "ky {id} 03" }
+shows = ["tv", "analog tv", "video", "front video"]

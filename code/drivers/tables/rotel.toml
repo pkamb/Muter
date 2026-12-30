@@ -1,0 +1,48 @@
+name = "Rotel amplifier (RA-1572, RA-1592), over the network or RS-232"
+maker = "Rotel"
+role = "audio"
+models = ["RA-1572", "RA-1592"]
+years = "2016 on"
+match = ['^RA-?15(72|92)']
+status = "documented"
+sources = [
+    "Rotel RA-1592 RS-232 and IP protocol (version 2)",
+    "Rotel RCX-1500 protocol",
+    "https://www.rotel.com/sites/default/files/product/rs232/RA1592%20Protocol.pdf",
+]
+cable = "None over the network. Or a straight serial cable."
+setup = """
+If the amplifier's replies end in !, not $, use kind = "rotel-early".
+"""
+notes = "Commands end in !, questions in ?, and replies in $. The volume is 1 to 96."
+
+[link]
+kind = "serial"
+baud = 115200
+timeout = 1
+gap = 0.05
+network_port = 9590
+
+[format]
+kind = "text"
+reply_end = "$"
+strip = "$! \r\n"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "mute_on!"
+mute_off = "mute_off!"
+volume = "vol_{level:02}!"
+volume_up = "vol_up!"
+volume_down = "vol_dwn!"
+power_on = "power_on!"
+power_off = "power_off!"
+
+[queries]
+mute = { send = "mute?", reply = '^mute=(on|off)$', on = "on" }
+volume = { send = "volume?", reply = '^volume=(\d+)$' }
+power = { send = "power?", reply = '^power=(on|standby)$', on = "on" }
+
+[volume]
+range = [1, 96]

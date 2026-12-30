@@ -1,0 +1,55 @@
+name = "Onkyo and Integra AV receiver over RS-232 (TX-NR, TX-SR, DTR, and similar)"
+maker = "Onkyo"
+role = "audio"
+brands = ["integra"]
+models = ["TX-NR609", "TX-NR709", "TX-NR809", "TX-NR1009", "TX-SR607", "TX-SR707", "DTR-50.4", "DTR-70.4"]
+years = "2005 on"
+match = ['^TX-(NR|SR|RZ)\d{3,4}', '^DTR-?\d']
+status = "documented"
+sources = [
+    "Onkyo ISCP protocol v1.15",
+    "github.com/miracle2k/onkyo-eiscp (eiscp-commands.yaml, parsed from Onkyo's document)",
+]
+cable = """
+A straight serial cable. Over the network, use kind = "onkyo" instead.
+"""
+setup = """
+If the TV sometimes uses its own speakers, set program_inputs to the codes of the receiver's inputs that carry the
+TV's sound. "01" is CBL/SAT, and "12" is TV. Then Muter knows which of the two to mute.
+"""
+notes = """
+The volume is a hex number: 0 to 80 on most models, and 0 to 200 in half steps on newer ones. The receiver also
+reports changes made with the remote, so Muter skips lines it didn't ask for.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+gap = 0.05
+
+[format]
+kind = "text"
+after = "\r"
+reply_end = "\u001a"
+strip = "\u001a\r\n "
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "!1AMT01"
+mute_off = "!1AMT00"
+volume = "!1MVL{level:02X}"
+volume_up = "!1MVLUP"
+volume_down = "!1MVLDOWN"
+power_on = "!1PWR01"
+power_off = "!1PWR00"
+
+[queries]
+mute = { send = "!1AMTQSTN", reply = '^!1AMT(0[01])$', on = "01" }
+volume = { send = "!1MVLQSTN", reply = '^!1MVL([0-9A-F]{2,3})$', base = 16 }
+power = { send = "!1PWRQSTN", reply = '^!1PWR(\d\d)$', on = "01" }
+input = { send = "!1SLIQSTN", reply = '^!1SLI([0-9A-F]{2})$' }
+
+[volume]
+range = [0, 80]

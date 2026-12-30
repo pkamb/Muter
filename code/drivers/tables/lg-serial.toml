@@ -1,0 +1,88 @@
+name = "LG TV over RS-232C (2007 on: LCD, LED, plasma, and OLED)"
+maker = "LG"
+models = ["42LG70", "47LH90", "55LE8500", "50PK950", "60PK950", "60PZ950", "50PM9700", "60PN6500", "55LM8600",
+          "55EA9800", "60PB6900", "42PN450P"]
+years = "2007–2020s"
+match = ['^\d{2}(L[BCDEFGHKMNSUVWX]|P[BGHJKMNQSZ]|E[ACG]|UB|UF|UH|SJ|SK|UK|UM|UN|NANO)\d', '^OLED\d{2}']
+status = "documented"
+sources = [
+    "LG help library, RS-232C commands (lg.com/ca_en support, CT20098005)",
+    "LG 60PK950 manual, pages 184 and 185; LG 55EA9800 manual, page 45; LG 42PN450P manual, page 35",
+    "https://www.lg.com/ca_en/support/product-support/troubleshoot/help-library/cs-CT20098005-20153058982994/",
+]
+cable = """
+A null-modem (crossed) serial cable. Three wires are enough. For a 3.5 mm RS-232C IN (CONTROL & SERVICE) jack, use
+LG's adapter cable. Some TVs only take a PL2303 USB serial adapter in their USB port (vendor 0557, product 2008).
+"""
+setup = """
+Find the TV's Set ID, under OPTION or General > About This TV. If it isn't 1, set id to it, as two hex digits: 10 is
+id = "0a". If the TV doesn't answer, try baud = 115200, which a few models use.
+"""
+notes = """
+On most of these TVs, 00 mutes. If yours unmutes instead, set mute = "01" and unmute = "00". The input codes are those
+of the 2010s. If they don't match your TV, choose an input and ask for its code: ./muter send --raw "xb 01 ff". The TV
+refuses most commands while it plays from USB or an app. Through a USB adapter, it can't be turned on. Dimming uses
+energy saving (jq) or the backlight (mg). LG's picture-in-picture is only a key on the remote (mc 60), so it isn't
+used.
+"""
+
+[fields]
+id = "01"
+mute = "00"    # the value that mutes
+unmute = "01"
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+
+[format]
+kind = "text"
+after = "\r"
+reply_end = "x"
+done = '\w [0-9a-f]{2} ?OK[0-9a-f]*x'
+refused = '\w [0-9a-f]{2} ?NG[0-9a-f]*x'
+
+[commands]
+mute_on = "ke {id} {mute}"
+mute_off = "ke {id} {unmute}"
+volume = "kf {id} {level:02x}"
+volume_up = "mc {id} 02"
+volume_down = "mc {id} 03"
+blank_on = "kd {id} 01"
+blank_off = "kd {id} 00"
+messages_off = "kl {id} 00"
+messages_on = "kl {id} 01"
+power_on = "ka {id} 01"
+power_off = "ka {id} 00"
+
+[queries]
+mute = { send = "ke {id} ff", reply = '^e +{id} +OK ?({mute}|{unmute})x$', on = "{mute}" }
+volume = { send = "kf {id} ff", reply = 'OK ?([0-9a-f]{2})x', base = 16 }
+blank = { send = "kd {id} ff", reply = 'OK ?([0-9a-f]{2})x', on = "01" }
+input = { send = "xb {id} ff", reply = 'OK ?([0-9a-f]{2})x' }
+power = { send = "ka {id} ff", reply = 'OK ?([0-9a-f]{2})x', on = "01" }
+backlight = { send = "mg {id} ff", reply = 'OK ?([0-9a-f]{2})x', base = 16 }
+dim = { send = "jq {id} ff", reply = 'OK ?([0-9a-f]{2})x' }
+
+[volume]
+range = [0, 100]
+
+[screen]
+blank = "video"
+backlight = "mg {id} {level:02x}"
+backlight_range = [0, 100]
+dim = { off = { send = "jq {id} 00", is = "00" }, low = { send = "jq {id} 01", is = "01" }, medium = { send = "jq {id} 02", is = "02" }, high = { send = "jq {id} 03", is = "03" } }
+
+[inputs]
+tv = { send = "xb {id} 00", is = "00" }        # digital antenna
+"analog tv" = { send = "xb {id} 10", is = "10" }
+av1 = { send = "xb {id} 20", is = "20" }
+av2 = { send = "xb {id} 21", is = "21" }
+component1 = { send = "xb {id} 40", is = "40" }
+component2 = { send = "xb {id} 41", is = "41" }
+pc = { send = "xb {id} 60", is = "60" }
+hdmi1 = { send = "xb {id} 90", is = "90" }
+hdmi2 = { send = "xb {id} 91", is = "91" }
+hdmi3 = { send = "xb {id} 92", is = "92" }
+hdmi4 = { send = "xb {id} 93", is = "93" }

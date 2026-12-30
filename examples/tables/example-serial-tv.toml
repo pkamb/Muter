@@ -1,0 +1,19 @@
+# This TV is made up. Replace the values with those in your device's manual before changing status to "documented".
+# See Device Tables in code/AGENTS.md for the other status values.
+name = "Example serial TV"
+maker = "Example"
+status = "guessed"
+
+[link]
+kind = "serial"
+baud = 9600
+
+[format]
+kind = "text"
+after = "\r"
+reply_end = "\r"
+done = "{sent}"
+
+[commands]
+mute_on = "MUTE 1"
+mute_off = "MUTE 0"

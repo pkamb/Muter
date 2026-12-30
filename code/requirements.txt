@@ -1,0 +1,3 @@
+# What Muter needs to hear and recognize sound. Some devices and controls need more, and Muter says which.
+numpy>=2,<3
+ai-edge-litert>=2,<3

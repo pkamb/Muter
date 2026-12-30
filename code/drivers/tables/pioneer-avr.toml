@@ -1,0 +1,58 @@
+name = "Pioneer AV receiver, 2008 to 2015 (VSX, SC, Elite), over the network or RS-232"
+maker = "Pioneer"
+role = "audio"
+models = ["VSX-1021", "VSX-1121", "VSX-1122", "VSX-1123", "VSX-1124", "VSX-1130", "VSX-923", "VSX-924",
+          "SC-55", "SC-61", "SC-67", "SC-71", "SC-LX56", "SC-LX76", "SC-LX86"]
+years = "2008–2015"
+match = ['^VSX-?\d{3,4}(-?K)?$', '^SC-?(LX)?\d{2,3}$']
+status = "reported"
+sources = [
+    "github.com/crowbarz/aiopioneer (commands and replies)",
+    "Home Assistant's pioneer integration (MO, MF, ?M, nnnVL, ?V, ?P)",
+    "https://arnowelzel.de/en/control-av-receivers-by-pioneer-over-the-network",
+]
+cable = "None over the network. Or a straight serial cable, if the receiver has an RS-232 port."
+setup = """
+In the receiver's network menu, turn on Network Standby (or IP Control), so it answers in standby. If it doesn't
+answer over the network, try port = 23. For Pioneers from 2016 on, use kind = "onkyo". If the TV sometimes uses its
+own speakers, set program_inputs to the numbers of the receiver's inputs that carry the TV's sound, such as ["06"] for
+SAT/CBL. Then Muter knows which of the two to mute.
+"""
+notes = """
+Replies are the opposite of what they seem: MUT0 means muted, and PWR0 means on. The volume is 0 to 185, in half
+decibels. Use mute if the receiver ignores level commands. The receiver also reports changes made with the remote, so
+Muter skips lines it didn't ask for.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+gap = 0.1
+network_port = 8102
+
+[format]
+kind = "text"
+after = "\r"
+reply_end = "\n"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "MO"
+mute_off = "MF"
+volume = "{level:03}VL"
+volume_up = "VU"
+volume_down = "VD"
+power_on = "PO"
+power_off = "PF"
+
+[queries]
+mute = { send = "?M", reply = '^MUT([01])$', on = "0" }
+volume = { send = "?V", reply = '^VOL(\d+)$' }
+power = { send = "?P", reply = '^PWR(\d)$', on = "0" }
+input = { send = "?F", reply = '^FN(\d\d)$' }
+
+[volume]
+range = [0, 185]
+step_time = 0.1

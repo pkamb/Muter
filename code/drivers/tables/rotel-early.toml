@@ -1,0 +1,46 @@
+name = "Rotel amplifier or processor (RA-1570, RAP-1580, RSP-1576, RSP-1582), over the network or RS-232"
+maker = "Rotel"
+role = "audio"
+models = ["RA-1570", "RAP-1580", "RSP-1576", "RSP-1582"]
+years = "2012 on"
+match = ['^RA-?1570', '^RAP-?1580', '^RSP-?15(76|82)']
+status = "documented"
+sources = [
+    "https://www.rotel.com/sites/default/files/product/rs232/RAP1580%20Protocol.pdf",
+    "Rotel's RA-1570, RSP-1576, and RSP-1582 protocol sheets, at the same address",
+]
+cable = "None over the network. Or a straight serial cable, which is the only way for the RA-1570."
+notes = """
+Commands, questions, and replies all end in !. The volume is 0 to 96. Use mute on the RSP-1582, which reports decibels.
+"""
+
+[link]
+kind = "serial"
+baud = 115200
+timeout = 1
+gap = 0.05
+network_port = 9596
+
+[format]
+kind = "text"
+reply_end = "!"
+strip = "! \r\n"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "mute_on!"
+mute_off = "mute_off!"
+volume = "volume_{level:02}!"
+volume_up = "volume_up!"
+volume_down = "volume_down!"
+power_on = "power_on!"
+power_off = "power_off!"
+
+[queries]
+mute = { send = "get_mute_status!", reply = 'mute=(on|off)$', on = "on" }
+volume = { send = "get_volume!", reply = 'volume=(\d+)$' }
+power = { send = "get_current_power!", reply = 'power=(on|standby)$', on = "on" }
+
+[volume]
+range = [0, 96]

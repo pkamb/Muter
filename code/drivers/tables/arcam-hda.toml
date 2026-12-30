@@ -1,0 +1,53 @@
+name = "Arcam receiver or processor (AVR390 to AVR850, AVR5 to AVR41), Lexicon RV, and JBL Synthesis SDR/SDP"
+maker = "Arcam"
+role = "audio"
+brands = ["lexicon", "jbl synthesis"]
+models = ["AVR390", "AVR550", "AVR850", "AV860", "SR250", "AVR5", "AVR10", "AVR20", "AVR30", "AV40", "AVR11", "AVR21",
+          "AVR31", "AVR41", "AV41", "RV-6", "RV-9", "MC-10", "SDR-35", "SDR-38", "SDP-55", "SDP-58"]
+years = "2015 on"
+match = ['^AVR ?(390|550|850|5|10|20|30|11|21|31|41)$', '^AV ?(40|41|860)$', '^SR ?250$',
+         '^RV-?[69]$', '^MC-?10$', '^SD(R-?3[58]|P-?5[58])$']
+status = "documented"
+sources = [
+    "Arcam RS232/IP control documents SH289E (AVR5 to AVR41) and SH274E (AVR390, AVR550, AVR850, AV860, SR250)",
+    "github.com/elupus/arcam_fmj (RC5 mute codes)",
+    "https://www.arcam.co.uk/ugc/tor/AVR21/Custom%20Installation%20Notes/RS232_5_10_20_30_40_11_21_31_41__SH289E_F_07Oct21.pdf",
+]
+cable = "None over the network. Or a null-modem serial cable."
+setup = """
+In the receiver's General Setup, turn on Control, which is off by default. Then it takes commands over the network, in
+standby too.
+"""
+notes = """
+Commands are bytes: 21, the zone, a command, the length of the data, the data, and 0D. There's no mute command, so
+Muter sends the remote's mute and unmute codes, and then reads the state. The volume is 0 to 99. AVR380, AVR450,
+and AVR750 have another mute code, so use kind = "arcam-450" for those.
+"""
+
+[link]
+kind = "serial"
+baud = 38400
+timeout = 1
+gap = 0.05
+network_port = 50000
+
+[format]
+kind = "hex"
+reply_length = [4, 6]
+done = '^21 \w\w \w\w 00( \w\w)* 0D$'
+chatty = true
+
+[commands]
+mute_on = "21 01 08 02 10 1A 0D"
+mute_off = "21 01 08 02 10 78 0D"
+volume = "21 01 0D 01 {level:02X} 0D"
+volume_up = "21 01 08 02 10 10 0D"
+volume_down = "21 01 08 02 10 11 0D"
+
+[queries]
+mute = { send = "21 01 0E 01 F0 0D", reply = '^21 01 0E 00 01 (0[01]) 0D$', on = "00" }
+volume = { send = "21 01 0D 01 F0 0D", reply = '^21 01 0D 00 01 (\w\w) 0D$', base = 16 }
+power = { send = "21 01 00 01 F0 0D", reply = '^21 01 00 00 01 (\w\w) 0D$', on = "01" }
+
+[volume]
+range = [0, 99]

@@ -1,0 +1,78 @@
+name = "Panasonic professional plasma (TH-65PB2, TH-50PF12, TH-103PF12, and similar)"
+maker = "Panasonic"
+models = ["TH-50PB2", "TH-65PB2", "TH-42PF11", "TH-50PF11", "TH-58PF11", "TH-65PF11", "TH-42PF12", "TH-50PF12",
+          "TH-58PF12", "TH-65PF12", "TH-85PF12", "TH-103PF12", "TH-42PH11", "TH-50PH11", "TH-42PH30", "TH-50PH30"]
+years = "2010–2014"
+match = ['^TH-\d{2,3}P(F|H)1[0-9]', '^TH-\d{2,3}PB\d']
+status = "documented"
+sources = [
+    "Panasonic TH-65PB2/TH-50PB2 RS232C Serial Command List, 2013-08-28 (docs.connect.panasonic.com)",
+    "Panasonic VF1H and LFE7 serial command lists, for the shared commands",
+    "https://docs.connect.panasonic.com/prodisplays/support/download/pdf/65_50PB2_Serial_Command.pdf",
+]
+cable = "A straight serial cable."
+setup = "If the display also has a network port, set Control I/F Select to RS-232C."
+notes = """
+The commands are from the document for the 2013 TH-65PB2. The PF11, PF12, and PH11 displays (2010 to 2012) probably
+share them, but that wasn't checked. ./muter check drops what the display doesn't answer (ER401). The
+picture-in-picture commands are the least certain, so test them with ./muter try screen=pip. The second picture can
+be any input, and the sound can come from either. Dimming uses the power-saving mode.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 2
+
+[format]
+kind = "text"
+before = "\u0002"
+after = "\u0003"
+reply_end = "\u0003"
+strip = "\u0002\u0003"
+done = ".+"
+refused = "ER\\d+"
+
+[commands]
+mute_on = "AMT:1"
+mute_off = "AMT:0"
+volume = "AVL:{level:02d}"
+volume_up = "AUU"
+volume_down = "AUD"
+blank_on = "VMT:1"
+blank_off = "VMT:0"
+messages_off = "OSP:OSD0"
+messages_on = "OSP:OSD1"
+power_on = "PON"
+power_off = "POF"
+
+[queries]
+power = { send = "QPW", reply = '(\d)$', on = "1" }
+mute = { send = "QAM", reply = '^(?:QAM: *)?([01])$', on = "1" }
+volume = { send = "QAV", reply = '(\d+)$' }
+blank = { send = "QVM", reply = '(\d)$', on = "1" }
+input = { send = "QMI", reply = '([A-Z]{2}\d|S1[AB])$' }
+dim = { send = "QSU:PSV", reply = '(\d)$' }
+
+[volume]
+range = [0, 63]
+
+[screen]
+blank = "video"
+dim = { off = { send = "SSU:PSV0", is = "0" }, medium = { send = "SSU:PSV1", is = "1" } }
+
+[inputs]
+"slot 1" = { send = "IMS:SL1", is = "SL1" }
+video = { send = "IMS:VD1", is = "VD1" }
+component = { send = "IMS:YP1", is = "YP1" }
+hdmi = { send = "IMS:HM1", is = "HM1" }
+dvi = { send = "IMS:DV1", is = "DV1" }
+pc = { send = "IMS:PC1", is = "PC1" }
+
+[pip]
+places = { bottom-right = "DWA:PIP1", bottom-left = "DWA:PIP2", top-left = "DWA:PIP3", top-right = "DWA:PIP4" }
+off = "DWA:OFF"
+swap = "DWA:SWP"
+small = "other"
+source = { "slot 1" = "ISS:SL1", video = "ISS:VD1", component = "ISS:YP1", hdmi = "ISS:HM1", dvi = "ISS:DV1", pc = "ISS:PC1" }
+sizes = { small = "DWA:SIZ1", medium = "DWA:SIZ2", large = "DWA:SIZ3" }

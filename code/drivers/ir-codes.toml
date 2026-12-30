@@ -1,0 +1,234 @@
+# Infrared codes by brand, for the ir driver. These are the codes that a TV's own remote sends.
+#
+# Each code is protocol:scancode.
+#   nec, necx, nec32, sony12, sony15, sony20, rc5, rc6_0, jvc, sanyo, sharp    ir-ctl sends these itself
+#   samsung32 (0xDDSSFF), pioneer (0xDDFF, NEC at 40 kHz), kaseikyo (Panasonic, 0xDDSSFF),
+#   rca (0xDFF, a 4-bit device and an 8-bit function), mitsubishi (0xDDFF)     Muter builds the pulses for these
+#   raw:FILE                                                                   a file of pulses, from ir-ctl -r
+#
+# Names: mute, volume_up, volume_down, power, power_on, power_off, input (steps through the inputs), picture_off, and each
+# input by its name, such as hdmi1, antenna, or composite. On all of these remotes, mute is one key that flips.
+#
+# Each code matches a remote recorded in Flipper-IRDB (github.com/Lucaslhm/Flipper-IRDB). Muter hasn't sent any of them
+# to a real TV yet. The frames for sharp and the byte order for nec32 follow v4l-utils (github.com/gjasny/v4l-utils,
+# utils/common/ir-encode.c).
+#
+# To add or correct a brand, copy a section. Set kind = "ir" and brand in the settings. With the owner's OK, test
+# only the commands you're adding or fixing. Never send power or service commands. Use ./muter try 15 to test mute
+# and restore. Keep irdb codes out of this file (drivers/ir.py explains how to use them in local settings).
+
+[element]
+about = "Element and Westinghouse TVs, and some later Toshiba (NEC extended)"
+mute = "necx:0x027D4C"
+volume_up = "necx:0x027D0C"
+volume_down = "necx:0x027D19"
+power = "necx:0x027D46"
+input = "necx:0x027D4B"
+antenna = "necx:0x027D3F"
+
+[emerson]
+about = "Emerson TVs made by Funai (NEC extended; some take the funai codes)"
+mute = "necx:0x84E064"
+volume_up = "necx:0x84E060"
+volume_down = "necx:0x84E061"
+power = "necx:0x84E020"
+input = "necx:0x84E040"
+
+[funai]
+about = "Funai-made Emerson, Sylvania, and Magnavox TVs (NEC extended; some take funai-b)"
+mute = "necx:0x8722F3"
+volume_up = "necx:0x8722F0"
+volume_down = "necx:0x8722F1"
+power = "necx:0x8722E0"
+
+[funai-b]
+about = "Other Funai-made TVs (NEC extended)"
+mute = "necx:0x84E064"
+volume_up = "necx:0x84E060"
+volume_down = "necx:0x84E061"
+power = "necx:0x84E020"
+input = "necx:0x84E040"
+
+[hisense]
+about = "Hisense TVs, newer (NEC extended); older ones take the lg codes"
+mute = "necx:0x00BF0E"
+volume_up = "necx:0x00BF44"
+volume_down = "necx:0x00BF43"
+power = "necx:0x00BF0D"
+input = "necx:0x00BF12"
+
+[hitachi]
+about = "Hitachi TVs, plasma and rear projection (NEC)"
+mute = "nec:0x500B"
+volume_up = "nec:0x5012"
+volume_down = "nec:0x5015"
+power = "nec:0x5017"
+input = "nec:0x5009"
+
+[insignia]
+about = "Insignia TVs (NEC extended)"
+mute = "necx:0x86050E"
+volume_up = "necx:0x86050C"
+volume_down = "necx:0x86050D"
+power = "necx:0x86050F"
+input = "necx:0x86051D"
+
+[jvc]
+about = "JVC TVs, older (JVC)"
+mute = "jvc:0x031C"
+volume_up = "jvc:0x031E"
+volume_down = "jvc:0x031F"
+power = "jvc:0x0317"
+input = "jvc:0x0313"
+composite = "jvc:0x0311"
+
+[lg]
+about = "LG, LG-era Zenith, and GoldStar TVs (NEC)"
+mute = "nec:0x0409"
+volume_up = "nec:0x0402"
+volume_down = "nec:0x0403"
+power = "nec:0x0408"
+power_on = "nec:0x04C4"
+power_off = "nec:0x04C5"
+input = "nec:0x040B"
+antenna = "nec:0x040F"
+composite = "nec:0x045A"
+component = "nec:0x04BF"
+hdmi1 = "nec:0x04CE"
+hdmi2 = "nec:0x04CC"
+hdmi3 = "nec:0x04E9"
+hdmi4 = "nec:0x04DA"
+
+[nec]
+about = "NEC plasma and LCD TVs (NEC; the same address as Sanyo, other codes)"
+mute = "nec:0x3804"
+volume_up = "nec:0x380C"
+volume_down = "nec:0x3810"
+power = "nec:0x3801"
+input = "nec:0x3808"
+antenna = "nec:0x3846"
+component = "nec:0x3847"
+
+[panasonic]
+about = "Panasonic TVs, plasma and LCD VIERA and later CRTs (Kaseikyo)"
+mute = "kaseikyo:0x800032"
+volume_up = "kaseikyo:0x800020"
+volume_down = "kaseikyo:0x800021"
+power = "kaseikyo:0x80003D"
+input = "kaseikyo:0x800005"
+
+[philips]
+about = "Philips and Magnavox TVs, older (RC5)"
+mute = "rc5:0x000D"
+volume_up = "rc5:0x0010"
+volume_down = "rc5:0x0011"
+power = "rc5:0x000C"
+input = "rc5:0x0038"
+
+[philips-rc6]
+about = "Philips TVs, newer (RC6)"
+mute = "rc6_0:0x000D"
+volume_up = "rc6_0:0x0010"
+volume_down = "rc6_0:0x0011"
+power = "rc6_0:0x000C"
+input = "rc6_0:0x0038"
+
+[pioneer]
+about = "Pioneer plasmas, PDP and Kuro (NEC at 40 kHz)"
+mute = "pioneer:0xAA49"
+volume_up = "pioneer:0xAA0A"
+volume_down = "pioneer:0xAA0B"
+power = "pioneer:0xAA1C"
+antenna = "pioneer:0xAA0C"
+
+[rca]
+about = "RCA, GE, and ProScan TVs, and older TCL (RCA, 58 kHz)"
+mute = "rca:0xF3F"
+volume_up = "rca:0xF2F"
+volume_down = "rca:0xF2E"
+power = "rca:0xF2A"
+power_on = "rca:0xF3A"
+power_off = "rca:0xF3B"
+input = "rca:0xFA3"
+
+[roku-tv]
+about = "Roku TVs: TCL, Hisense, Sharp, Insignia, Element, Philips, and others (NEC extended)"
+mute = "necx:0xEAC720"
+volume_up = "necx:0xEAC70F"
+volume_down = "necx:0xEAC710"
+power = "necx:0xEAC717"
+
+[samsung]
+about = "Samsung TVs, CRT through LCD and plasma (Samsung32)"
+mute = "samsung32:0x07070F"
+volume_up = "samsung32:0x070707"
+volume_down = "samsung32:0x07070B"
+power = "samsung32:0x070702"
+power_off = "samsung32:0x070798"
+input = "samsung32:0x070701"
+hdmi1 = "samsung32:0x0707E9"
+hdmi2 = "samsung32:0x0707BE"
+hdmi3 = "samsung32:0x0707C2"
+hdmi4 = "samsung32:0x0707C5"
+antenna = "samsung32:0x07071B"  # Flipper mostly says 0x07077D
+
+[sanyo]
+about = "Sanyo TVs (NEC)"
+mute = "nec:0x3818"
+volume_up = "nec:0x380E"
+volume_down = "nec:0x380F"
+power = "nec:0x3812"
+input = "nec:0x3813"
+
+[sharp]
+about = "Sharp TVs, CRT and AQUOS LCD (Sharp)"
+mute = "sharp:0x0117"
+volume_up = "sharp:0x0114"
+volume_down = "sharp:0x0115"
+power = "sharp:0x0116"
+input = "sharp:0x0113"
+
+[sharp-newer]
+about = "Newer Sharp LCD TVs (NEC extended)"
+mute = "necx:0x007F50"
+volume_up = "necx:0x007F1E"
+volume_down = "necx:0x007F5F"
+power = "necx:0x007F0A"
+input = "necx:0x007F53"
+
+[sony]
+about = "Sony TVs, CRT Trinitron and WEGA through BRAVIA (SIRC)"
+mute = "sony12:0x10014"
+volume_up = "sony12:0x10012"
+volume_down = "sony12:0x10013"
+power = "sony12:0x10015"
+power_on = "sony12:0x1002E"
+power_off = "sony12:0x1002F"
+input = "sony12:0x10025"
+antenna = "sony12:0x10024"
+hdmi1 = "sony15:0x1A005A"
+hdmi2 = "sony15:0x1A005B"
+hdmi3 = "sony15:0x1A005C"
+hdmi4 = "sony15:0x1A005D"
+picture_off = "sony12:0x1003E"  # a flip: the same code turns the picture back on
+
+[toshiba]
+about = "Toshiba TVs (NEC)"
+mute = "nec:0x4010"
+volume_up = "nec:0x401A"
+volume_down = "nec:0x401E"
+power = "nec:0x4012"
+input = "nec:0x400F"  # Flipper also has nec:0x4014
+
+[vizio]
+about = "Vizio LCD TVs, 2004 to 2015 (NEC)"
+mute = "nec:0x0409"
+volume_up = "nec:0x0402"
+volume_down = "nec:0x0403"
+power = "nec:0x0408"
+input = "nec:0x042F"
+antenna = "nec:0x04D6"
+composite = "nec:0x0451"
+hdmi1 = "nec:0x0481"  # from one late model
+hdmi2 = "nec:0x0482"
+hdmi3 = "nec:0x0483"

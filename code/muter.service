@@ -1,0 +1,21 @@
+[Unit]
+Description=Muter: automatic commercial muting
+# If it keeps failing for several minutes, stop trying.
+StartLimitIntervalSec=900
+StartLimitBurst=30
+
+[Service]
+WorkingDirectory=%h/Muter
+Environment=PYTHONUNBUFFERED=1
+# Allow time for devices to come up at boot. Skip the delay after three minutes of uptime
+# so crash recovery can start immediately.
+ExecStartPre=/usr/bin/awk '$$1 < 180 { system("sleep 60") }' /proc/uptime
+# Give other programs priority.
+Nice=10
+# The settings are in settings/settings.toml. You can also add some here, such as screen=blank.
+ExecStart=%h/Muter/muter
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

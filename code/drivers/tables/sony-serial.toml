@@ -1,0 +1,57 @@
+name = "Sony BRAVIA over RS-232C, 2007 to 2010 (KDL-46XBR5, KDL-52XBR7, XBR-52HX909)"
+maker = "Sony"
+models = ["KDL-40XBR5", "KDL-46XBR5", "KDL-52XBR5", "KDL-40XBR7", "KDL-70XBR7", "KDL-46XBR8", "KDL-55XBR8",
+          "KDL-46XBR10", "KDL-52XBR10", "XBR-46HX909", "XBR-52HX909"]
+years = "2007–2010"
+match = ['^KDL-\d{2}XBR(5|7|8|10)\b', '^XBR-\d{2}HX909']
+status = "documented"
+sources = [
+    "Sony RS-232C Protocol Manual 9-883-638-02, July 2007, revised December 2007 (KDL-40/46/52XBR5)",
+    "Sony Pro BRAVIA serial control documentation (pro-bravia.sony.net), for the shared frames",
+    "https://pro-bravia.sony.net/remote-display-control/serial-control/command/",
+]
+cable = "A null-modem (crossed) serial cable."
+setup = "The TV takes commands from 20 seconds after it turns on."
+notes = """
+These TVs can't report mute or volume. Use mute. Allow half a second between commands.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+gap = 0.5
+
+[format]
+kind = "hex"
+before = "8C 00"
+checksum = "sum"
+reply_size = 3
+done = "70 00 70"
+already = "70 0[12] 7[12]"
+refused = "70 0[34] 7[34]"
+
+[commands]
+mute_on = "06 03 01 01"
+mute_off = "06 03 01 00"
+volume = "05 03 01 {level:02X}"
+volume_up = "05 03 00 00"
+volume_down = "05 03 00 01"
+power_on = "00 02 01"
+power_off = "00 02 00"
+
+[volume]
+range = [0, 100]
+step_time = 0.5
+
+[inputs]
+tv = "02 03 01 01"
+video1 = "02 03 02 01"
+video2 = "02 03 02 02"
+video3 = "02 03 02 03"
+component1 = "02 03 03 01"
+component2 = "02 03 03 02"
+hdmi1 = "02 03 04 01"
+hdmi2 = "02 03 04 02"
+hdmi3 = "02 03 04 03"
+pc = "02 03 05 01"

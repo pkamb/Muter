@@ -1,0 +1,69 @@
+name = "NEC plasma (PlasmaSync, PX-42/50/61 VP, XM, and XR series)"
+maker = "NEC"
+models = ["PlasmaSync 4210", "42MP1", "PX-42XM1A", "PX-42XM2", "PX-42XM3", "PX-42XM4A", "PX-50XM3", "PX-50XM4",
+          "PX-61XM3", "PX-61XM4A", "PX-42VP4", "PX-42VP5", "PX-42XM5", "PX-42VR5", "PX-42XR3", "PX-50XR4",
+          "PX-61XR3", "PD4201", "PD5001", "PD6101"]
+years = "2000–2006"
+match = ['^PX-?\d{2}(VP|XM|XR|VR)\d', '^42MP\d', '^PlasmaSync', '^PD(42|50|61)0\d']
+status = "documented"
+sources = [
+    "NEC External Control Manual for the PX-50XM3, PX-42XM2, and PX-42VP4 (sharpdisplays.eu)",
+    "NEC External Control Manual for the PX-42VP5, PX-42XM5, PX-42XM3, PX-50XM4, and PX-61XM3, pages 67 to 69 (picture-in-picture and side by side)",
+    "NEC PX-42XM4A/PX-61XM4A user manual, page 39 (ready-made frames)",
+    "Marantz PDxx01 RS-232C Control Specification, 2006 (the volume question)",
+]
+cable = "A null-modem (crossed) serial cable, to the port called EXTERNAL CONTROL."
+notes = """
+The display needs odd parity, and answers nothing without it. The table also fits plasmas built on NEC's, such as
+Marantz's PD series. The question about the volume is from Marantz's document, so ./muter check drops it if the
+display doesn't answer. Displays from 2005 on (VP5 and XM5) can show two pictures. Muter chooses the second one's
+input by making it the active picture, switching the input, and going back. That's how the manual reads, but it
+doesn't say so outright. The two can't be swapped, so the ad stays big, and only side by side is useful for Muter's
+card. There's no command to turn the picture off.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+parity = "odd"
+timeout = 1
+
+[format]
+kind = "hex"
+checksum = "sum"
+reply_length = [4, 6]  # the fifth byte is the data's length, and the header and checksum add 6
+done = '[37]F 60 80 .*'
+refused = '[37]B 60 80 .*'
+
+[commands]
+mute_on = "9F 80 60 3E 00"
+mute_off = "9F 80 60 3F 00"
+volume = "DF 80 60 7F 03 05 01 {level:02X}"
+messages_off = "DF 80 60 58 01 02"  # the on-screen menu off: no volume, input, or size displays
+messages_on = "DF 80 60 58 01 01"
+power_on = "9F 80 60 4E 00"
+power_off = "9F 80 60 4F 00"
+
+[queries]
+input = { send = "1F 80 60 41 00", reply = '7F 60 80 41 01 ([0-9A-F]{2})' }
+volume = { send = "1F 80 60 0E 00", reply = 'DF 60 80 0E 01 ([0-9A-F]{2})', base = 16 }
+
+[volume]
+range = [0, 42]
+
+[inputs]
+"video 1" = { send = "DF 80 60 47 01 01", is = "01" }
+"video 2" = { send = "DF 80 60 47 01 02", is = "02" }
+"video 3" = { send = "DF 80 60 47 01 03", is = "03" }
+"hd 1" = { send = "DF 80 60 47 01 05", is = "04" }
+"hd 2" = { send = "DF 80 60 47 01 06", is = "0C" }
+"pc 1" = { send = "DF 80 60 47 01 07", is = "05" }
+"pc 2" = { send = "DF 80 60 47 01 08", is = "06" }
+"pc 3" = { send = "DF 80 60 47 01 0C", is = "0E" }
+
+[split]
+off = "DF 80 60 07 01 00"
+ad = "left"
+sizes = { equal = "DF 80 60 07 01 01", ad-big = "DF 80 60 07 01 05", ad-small = "DF 80 60 07 01 02" }
+source_when = "after"
+source = { "video 1" = ["DF 80 60 07 01 21", "DF 80 60 47 01 01", "DF 80 60 07 01 20"], "video 2" = ["DF 80 60 07 01 21", "DF 80 60 47 01 02", "DF 80 60 07 01 20"], "video 3" = ["DF 80 60 07 01 21", "DF 80 60 47 01 03", "DF 80 60 07 01 20"], "pc 1" = ["DF 80 60 07 01 21", "DF 80 60 47 01 07", "DF 80 60 07 01 20"] }

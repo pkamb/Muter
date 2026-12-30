@@ -1,0 +1,41 @@
+name = "NAD amplifier or receiver (T, C, M series), over RS-232 or the network"
+maker = "NAD"
+role = "audio"
+models = ["T 758", "T 778", "C 368", "C 388", "C 658", "M10", "T 777", "T 787"]
+years = "2010 on"
+match = ['^[TCM] ?\d{2,3}(BEE|HD)?( ?V\d)?$']
+status = "reported"
+sources = ["github.com/joopert/nad_receiver (Main.Mute, Main.Volume, Main.Power)"]
+cable = "None over the network, on models that have it. Or a straight serial cable."
+setup = "Set host if the amplifier has Ethernet, or port if it only has a serial port."
+notes = "Use mute. This table has no volume readback."
+
+[link]
+kind = "serial"
+baud = 115200
+timeout = 1
+gap = 0.05
+network_port = 23
+
+[format]
+kind = "text"
+before = "\r"
+after = "\r"
+reply_end = "\r"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "Main.Mute=On"
+mute_off = "Main.Mute=Off"
+volume_up = "Main.Volume+"
+volume_down = "Main.Volume-"
+power_on = "Main.Power=On"
+power_off = "Main.Power=Off"
+
+[queries]
+mute = { send = "Main.Mute?", reply = '^Main\.Mute=(On|Off)$', on = "On" }
+power = { send = "Main.Power?", reply = '^Main\.Power=(On|Off)$', on = "On" }
+
+[volume]
+step_time = 0.1

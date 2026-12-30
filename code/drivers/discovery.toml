@@ -1,0 +1,267 @@
+# How ./muter find and setup recognize devices on the network, and which [[device]] kind each one needs.
+#
+# A [[find]] rule asks in one of these ways:
+#   ssdp = "..."          a UPnP search target, such as "roku:ecp"
+#   mdns = "..."          a Bonjour service, such as "_sonos._tcp"
+# It can check what the device says about itself, with regular expressions that ignore case:
+#   manufacturer = "..."  the manufacturer in the UPnP description. For mDNS, the instance name and TXT values
+#   model = "..."         the modelName or modelNumber in the UPnP description. For mDNS, the same as manufacturer
+# Then it says what the device is:
+#   kind = "..."          the [[device]] kind to suggest, or "" if Muter can't control it yet. A note then says so
+#   role = "..."          tv, audio (a receiver, soundbar, or speaker), projector, box (a streamer or cable box), or
+#                         bridge (something that controls other devices, such as Home Assistant)
+#   settings = { ... }    other settings for the [[device]]
+#   host = false          leaves out host, which is otherwise the address that answered
+#   note = "..."          a line to show with it
+#
+# The first rule that matches a device wins, so put specific rules first. A plug-in can add rules in its own discovery.toml.
+# Those come before these.
+
+# --- TVs --------------------------------------------------------------------------------------------------------
+
+[[find]]
+kind = "lg-webos"
+role = "tv"
+ssdp = "urn:lge-com:service:webos-second-screen:1"
+
+[[find]]
+kind = "sony"
+role = "tv"
+ssdp = "urn:schemas-sony-com:service:ScalarWebAPI:1"
+model = "^(KD|KDL|XR|XBR|FW|FWD|K|BRAVIA)-?"
+note = "in its network settings, turn on Control remotely and Simple IP control"
+
+[[find]]
+kind = "samsung-legacy"
+role = "tv"
+ssdp = "urn:samsung.com:device:RemoteControlReceiver:1"
+model = '^(UN|UE|UA|PN|PS|LN|LE)\d\d[CDEF][A-Z]?\d'
+
+[[find]]
+kind = "samsung"
+role = "tv"
+ssdp = "urn:samsung.com:device:RemoteControlReceiver:1"
+note = "for a TV from 2010 to 2013, set kind = \"samsung-legacy\""
+
+[[find]]
+kind = "samsung"
+role = "tv"
+ssdp = "urn:samsung.com:service:MainTVAgent2:1"
+note = "for a TV from 2010 to 2013, set kind = \"samsung-legacy\""
+
+[[find]]
+kind = "panasonic"
+role = "tv"
+ssdp = "urn:panasonic-com:device:p00RemoteController:1"
+
+[[find]]
+kind = "philips"
+role = "tv"
+mdns = "_philipstv_s_rpc._tcp"
+settings = { api = 6 }
+
+[[find]]
+kind = "philips"
+role = "tv"
+mdns = "_philipstv_rpc._tcp"
+
+[[find]]
+kind = "vizio"
+role = "tv"
+mdns = "_viziocast._tcp"
+
+[[find]]
+kind = "google-tv"
+role = "tv"
+mdns = "_androidtvremote2._tcp"
+note = "Google TV or Android TV, or a streamer running it, which changes the TV's volume over HDMI-CEC"
+
+[[find]]
+kind = "roku"
+role = "tv"
+ssdp = "roku:ecp"
+note = "Roku TVs take volume commands; Roku players only pass them on over HDMI-CEC, if at all"
+
+[[find]]
+kind = "lg-netcast"
+role = "tv"
+ssdp = "urn:schemas-upnp-org:device:MediaRenderer:1"
+manufacturer = "^LG"
+note = "an LG TV that didn't answer as webOS, so probably NetCast (2012 or 2013)"
+
+# --- Receivers and soundbars ------------------------------------------------------------------------------------
+
+[[find]]
+kind = "sonos"
+role = "audio"
+mdns = "_sonos._tcp"
+
+[[find]]
+kind = "sonos"
+role = "audio"
+ssdp = "urn:schemas-upnp-org:device:ZonePlayer:1"
+
+[[find]]
+kind = "heos"
+role = "audio"
+ssdp = "urn:schemas-denon-com:device:AiosDevice:1"
+model = "HEOS|Denon Home|DHT-"
+
+[[find]]
+kind = "heos"
+role = "audio"
+ssdp = "urn:schemas-upnp-org:device:MediaRenderer:1"
+model = "HEOS|Denon Home|DHT-"
+
+[[find]]
+kind = "denon"
+role = "audio"
+ssdp = "urn:schemas-upnp-org:device:MediaRenderer:1"
+manufacturer = "Denon|Marantz"
+
+[[find]]
+kind = "denon"
+role = "audio"
+ssdp = "urn:schemas-denon-com:device:AiosDevice:1"
+manufacturer = "Denon|Marantz"
+
+[[find]]
+kind = "yamaha"
+role = "audio"
+ssdp = "urn:schemas-upnp-org:device:MediaRenderer:1"
+manufacturer = "Yamaha"
+
+[[find]]
+kind = "onkyo"
+role = "audio"
+ssdp = "urn:schemas-upnp-org:device:MediaRenderer:1"
+manufacturer = "Onkyo|Integra|Pioneer"
+
+[[find]]
+kind = "heos"
+role = "audio"
+ssdp = "urn:schemas-denon-com:device:ACT-Denon:1"
+
+[[find]]
+kind = "heos"
+role = "audio"
+mdns = "_heos-audio._tcp"
+
+[[find]]
+kind = "bose-soundtouch"
+role = "audio"
+mdns = "_soundtouch._tcp"
+
+[[find]]
+kind = "bluos"
+role = "audio"
+mdns = "_musc._tcp"
+
+[[find]]
+kind = "sony-audio"
+role = "audio"
+ssdp = "urn:schemas-sony-com:service:ScalarWebAPI:1"
+model = "^(HT|STR|SRS|TA|CAS|MHC)-"
+
+[[find]]
+kind = "linkplay"
+role = "audio"
+mdns = "_linkplay._tcp"
+
+[[find]]
+kind = "cambridge"
+role = "audio"
+mdns = "_stream-magic._tcp"
+
+[[find]]
+kind = "cambridge"
+role = "audio"
+mdns = "_smoip._tcp"
+
+[[find]]
+kind = "bang-olufsen"
+role = "audio"
+mdns = "_bangolufsen._tcp"
+
+[[find]]
+kind = "devialet"
+role = "audio"
+mdns = "_devialet-http._tcp"
+
+[[find]]
+kind = "kef"
+role = "audio"
+mdns = "_kef-info._tcp"
+
+[[find]]
+kind = "ambeo"
+role = "audio"
+mdns = "_sennheiser._tcp"
+manufacturer = "ambeo"
+
+[[find]]
+kind = ""
+role = "audio"
+mdns = "_bose-passport._tcp"
+note = "a Bose Smart Soundbar, which needs a Bose account even at home: use Home Assistant, or HDMI-CEC"
+
+[[find]]
+kind = "russound"
+role = "audio"
+mdns = "_rio._tcp"
+note = "set zone to the number for the speakers playing the TV audio. If you have several controllers, set controller too"
+
+[[find]]
+kind = "arcam-450"
+role = "audio"
+ssdp = "urn:schemas-upnp-org:device:MediaRenderer:1"
+manufacturer = "ARCAM"
+model = "AVR ?(380|450|750)"
+
+[[find]]
+kind = "arcam-hda"
+role = "audio"
+ssdp = "urn:schemas-upnp-org:device:MediaRenderer:1"
+manufacturer = "ARCAM|Harman Luxury"
+note = "turn on Control in its General Setup menu"
+
+[[find]]
+kind = "upnp"
+role = ""
+ssdp = "urn:schemas-upnp-org:service:RenderingControl:1"
+note = "takes UPnP volume and mute commands; a more particular kind is better where there is one"
+
+# --- Streamers, bridges, and everything else ---------------------------------------------------------------------
+
+[[find]]
+kind = "apple-tv"
+role = "box"
+mdns = "_companion-link._tcp"
+model = "AppleTV"
+note = "says which app is playing, and can mute the TV and HomePods that play its sound, once paired"
+
+[[find]]
+kind = ""
+role = "audio"
+mdns = "_airplay._tcp"
+model = "AudioAccessory"
+note = "HomePod: muted through Apple TV (kind = \"apple-tv\"), once that's paired"
+
+[[find]]
+kind = "cast"
+role = "audio"
+mdns = "_googlecast._tcp"
+note = "a speaker or soundbar with Google Cast. On a Chromecast, this changes only the sound of what it plays"
+
+[[find]]
+kind = ""
+role = "box"
+mdns = "_amzn-wplay._tcp"
+note = "an Amazon Fire TV, which changes the TV's volume over HDMI-CEC or infrared: control the TV or soundbar"
+
+[[find]]
+kind = "home-assistant"
+role = "bridge"
+mdns = "_home-assistant._tcp"
+settings = { entity = "media_player.CHANGE_ME" }
+note = "reaches any device it controls: set entity to the device's media_player or remote"

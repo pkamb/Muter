@@ -1,0 +1,33 @@
+.DS_Store
+.venv/
+__pycache__/
+
+# Your settings, pairing keys, and what Muter learns
+/settings/*
+!/settings/settings.example.toml
+
+# The same files, if MUTER_SETTINGS puts them somewhere else in here
+*.part
+settings.toml
+settings.toml.bak
+keys.json
+*.pem
+apple-tv.json
+homekit.state
+bluetooth.address
+learned*.npz
+muter.sock
+muter.lock
+changed.json
+
+# Your own plug-ins
+/plugins/
+
+# Keep audio and video out of the repository
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.mkv
+*.mov
+*.ts

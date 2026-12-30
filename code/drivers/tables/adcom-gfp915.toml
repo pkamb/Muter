@@ -1,0 +1,27 @@
+name = "Adcom GFP-915 preamplifier over RS-232"
+maker = "Adcom"
+role = "audio"
+models = ["GFP-915", "GFP915"]
+status = "documented"
+sources = ["https://adcom.com/wp-content/uploads/GFP-915-User-Manual.pdf#page=10"]
+cable = "A straight serial cable, and an adapter that carries RTS and CTS."
+notes = "The preamplifier can't say whether it's muted, so Muter can't tell if you muted it by hand."
+
+[link]
+kind = "serial"
+baud = 9600
+flow = "rtscts"
+gap = 0.1
+
+[format]
+after = "\r"
+replies = false
+
+[commands]
+mute_on = "W 1 10 2"
+mute_off = "W 1 10 1"
+volume_up = "W 1 9 1"
+volume_down = "W 1 9 2"
+
+[volume]
+step_time = 0.1

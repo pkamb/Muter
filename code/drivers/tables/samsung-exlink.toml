@@ -1,0 +1,63 @@
+name = "Samsung TV over EX-LINK (2011 on)"
+maker = "Samsung"
+models = []
+years = "2011–2025"
+match = ['^(UN|LN|PN|QN|UE|PS|LE)\d{2}[A-Z]?[DEFHJKMNQRT]', '^QN\d{2}Q[7-9]']
+status = "documented"
+sources = [
+    "Samsung RS232 Control worksheet: https://image-us.samsung.com/SamsungUS/samsungbusiness/tv-ci-resources/Samsung-RS232-Control.pdf",
+    "Samsung's autoavcontrol command table, 2009–2015 sheets, via github.com/NonaSuomy/SamsungTV-RS232-EX-LINK",
+]
+cable = """
+A 3.5 mm plug to a serial connector: tip to pin 2, ring to pin 3, and sleeve to pin 5. Some cables have the tip and
+ring swapped.
+"""
+setup = """
+The Q70 and better need no setup. On others, open the service menu (with the TV off, press Mute 1 8 2 Power). Under
+Control > Sub Option, set RS-232 Jack to UART, not Debug. On models that use Samsung's USB dongle, also turn on EXT
+Link Support and USB Serial. Then turn the TV off and on.
+"""
+notes = """
+Mute is one key that flips, so Muter first asks whether the TV is muted. If ./muter check says that the TV doesn't
+answer, delete the [queries] section, and Muter will keep count instead. There's no command to turn the picture off.
+Before 2015, picture-in-picture is only a key on the remote, so it isn't used.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+
+[format]
+kind = "hex"
+before = "08 22"
+checksum = "neg-sum"  # 256 minus the sum of the bytes
+reply_size = 3
+done = "03 0C F1"
+refused = "03 0C FF"
+
+[commands]
+mute_toggle = "02 00 00 00"
+volume = "01 00 00 {level:02X}"
+volume_up = "01 00 01 00"
+volume_down = "01 00 02 00"
+power_on = "00 00 00 02"
+power_off = "00 00 00 01"
+
+[queries]
+# A reply is the 3-byte ack, then 13 bytes: 03 0C F5 08 F0 <what> 00 00 F1 <value> ...
+mute = { send = "F0 02 00 00", reply = 'F0 02 00 00 F1 (0[01])', on = "01", size = 16 }
+volume = { send = "F0 01 00 00", reply = 'F0 01 00 00 F1 ([0-9A-F]{2})', base = 16, size = 16 }
+
+[volume]
+range = [0, 100]
+
+[inputs]
+tv = "0A 00 00 00"
+av1 = "0A 00 01 00"
+component1 = "0A 00 03 00"
+pc = "0A 00 04 00"
+hdmi1 = "0A 00 05 00"
+hdmi2 = "0A 00 05 01"
+hdmi3 = "0A 00 05 02"
+hdmi4 = "0A 00 05 03"

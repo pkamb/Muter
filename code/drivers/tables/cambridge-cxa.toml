@@ -1,0 +1,33 @@
+name = "Cambridge Audio CXA61 and CXA81 over RS-232"
+maker = "Cambridge Audio"
+role = "audio"
+brands = ["cambridge"]
+models = ["CXA61", "CXA81"]
+status = "documented"
+sources = ["https://www.cambridgeaudio.com/sites/default/files/compliance/doc/AP366462%20CXA61%20CXA81%20Serial%20Control%20Protocol%20%281%29.pdf#page=4"]
+cable = "A serial cable."
+notes = """
+The maker's document gives group numbers two digits, but its examples leave out the first zero. Muter sends two. If
+that doesn't work, set group = "1". There are no volume commands. The amplifier also reports when the remote mutes it
+(group 02).
+"""
+fields = { group = "01" }
+
+[link]
+kind = "serial"
+baud = 9600
+gap = 0.1
+
+[format]
+after = "\r"
+reply_end = "\r"
+chatty = true
+done = '#0?2,03,[01]'
+refused = '#00,0[1-4]'
+
+[commands]
+mute_on = "#{group},04,1"
+mute_off = "#{group},04,0"
+
+[queries]
+mute = { send = "#{group},03", reply = '^#0?2,03,([01])$', on = "1" }

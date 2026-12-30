@@ -1,0 +1,53 @@
+name = "Yamaha AV receiver with YNCA (RX-V, RX-A, CX-A), over the network or RS-232"
+maker = "Yamaha"
+role = "audio"
+models = ["RX-V671", "RX-V673", "RX-V675", "RX-V677", "RX-V679", "RX-V771", "RX-V775", "RX-A710", "RX-A810",
+          "RX-A1010", "RX-A2010", "RX-A3010", "CX-A5000"]
+years = "2010–2017"
+match = ['^RX-[VA]\d{3,4}', '^CX-A\d{4}']
+status = "reported"
+sources = ["github.com/mvdwetering/ynca (commands, values, and replies)"]
+cable = "None over the network. Or a straight serial cable, if the receiver has an RS-232 port."
+setup = """
+In the receiver's network menu, turn on Network Standby, so it answers in standby. For Yamahas from 2016 on
+(MusicCast), use kind = "yamaha". For another zone, set zone = "ZONE2". If the TV sometimes uses its own speakers, set
+program_inputs to the receiver's inputs that carry the TV's sound, such as ["HDMI1", "AV1"]. Then Muter knows which of
+the two to mute.
+"""
+notes = """
+The receiver doesn't answer a command that changes nothing, so Muter asks for its state instead (confirms = false). It
+also reports changes made with the remote, so Muter skips lines it didn't ask for. The volume is in decibels, -80.5 to
+16.5 in half steps, and Muter moves it one decibel at a time. Its -20 dB and -40 dB mute levels count as muted. To
+hide its volume bar on the TV, turn off Short Message in its setup menu.
+"""
+fields = { zone = "MAIN" }
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+gap = 0.1
+network_port = 50000
+
+[format]
+kind = "text"
+after = "\r\n"
+reply_end = "\n"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "@{zone}:MUTE=On"
+mute_off = "@{zone}:MUTE=Off"
+volume_up = "@{zone}:VOL=Up 1 dB"
+volume_down = "@{zone}:VOL=Down 1 dB"
+power_on = "@{zone}:PWR=On"
+power_off = "@{zone}:PWR=Standby"
+
+[queries]
+mute = { send = "@{zone}:MUTE=?", reply = '^@{zone}:MUTE=(On|Off|Att.*)$', off = "Off" }
+power = { send = "@{zone}:PWR=?", reply = '^@{zone}:PWR=(On|Standby)$', on = "On" }
+input = { send = "@{zone}:INP=?", reply = '^@{zone}:INP=(.+)$' }
+
+[volume]
+step_time = 0.1

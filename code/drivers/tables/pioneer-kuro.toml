@@ -1,0 +1,87 @@
+name = "Pioneer KURO plasma (PRO-111FD, PDP-5020FD, KRP-500A, PDP-LX5090, PDP-428XD)"
+maker = "Pioneer"
+models = ["PRO-101FD", "PRO-111FD", "PRO-141FD", "PRO-151FD", "PDP-5010FD", "PDP-6010FD", "PDP-5020FD",
+          "PDP-6020FD", "PDP-LX5090", "PDP-LX6090", "PDP-LX5090H", "PDP-LX6090H", "KRP-500A", "KRP-600A",
+          "PDP-LX508", "PDP-LX608", "PDP-428XD", "PDP-508XD", "PDP-4280XD", "PDP-5080XD"]
+years = "2007–2009"
+match = ['^PRO-1[0-5]1FD', '^PDP-[56]0[12]0FD', '^PDP-LX[56]0[89]0?', '^KRP-[56]00[AM]', '^PDP-(42|50)8X?[AD]?']
+status = "reported"
+sources = [
+    "Pioneer service manual for the PDP-4280XA/XD and PDP-428XD, section 9.2, as written up in github.com/horve000/ha-pioneer-pdp-rs232 (docs/rs232-commands.md), tried on a PDP-428XD",
+    "github.com/gpulido/python-kuro (protocol.py), for the PDP-LX5090/6090 and KRP-500A/600A",
+]
+cable = "A straight serial cable."
+setup = """
+The serial port ignores commands at first. In the Integrator menu (MENU, then POWER within 3 seconds), set it to
+RS-232C at 9600 baud, not SR+. If you choose another speed, set baud to it.
+"""
+notes = """
+These TVs report their mute state and volume. The second picture can only be the TV's tuner, so Muter's card needs an
+RF modulator. On European TVs, the tuner is input 81 to 83, not INA. The 2007 European TVs (PDP-428XD, PDP-508XD,
+PDP-LX508) may not support picture off. If ./muter try reports that the TV refused VMTS01, keep the screen
+unchanged or omit blank_on and blank_off in a local copy of this table. Asking for the input shows a banner, so
+Muter doesn't ask. Use only documented commands. Other commands can reset the TV.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1.5  # it mostly answers at once, but the odd answer is a second late
+
+[format]
+kind = "text"
+before = "\u0002**"
+after = "\u0003"
+reply_end = "\u0003"
+strip = "\u0002\u0003"
+done = "{sent}"
+already = "XXX"
+refused = "ERR"
+
+[commands]
+mute_on = "AMTS01"
+mute_off = "AMTS00"
+volume = "VOL{level:03d}"
+volume_up = "VOLUP1"
+volume_down = "VOLDW1"
+blank_on = "VMTS01"
+blank_off = "VMTS00"
+messages_off = "OSDS00"
+messages_on = "OSDS01"
+power_on = "PON"
+power_off = "POF"
+
+[queries]
+mute = { send = "AMT", reply = 'AMT(0[01])', on = "01" }
+volume = { send = "VOL", reply = 'VOL(\d{3})' }
+
+[volume]
+range = [0, 60]
+
+[screen]
+blank = "video"
+
+[inputs]
+"input 1" = "INPS01"
+"input 2" = "INPS02"
+"input 3" = "INPS03"
+"input 4" = "INPS04"
+"input 5" = "INPS05"
+"input 6" = "INPS06"  # PC on the ninth generation
+antenna = "INA"       # the tuner on US sets; European sets use INPS81 (analogue), INPS82, or INPS83 (digital)
+
+[pip]
+places = { bottom-right = "MSTS02", top-right = "MSTS03", top-left = "MSTS04", bottom-left = "MSTS05" }
+off = "MSTS00"
+swap = "MSTS08"
+timeout = 3  # it answers once the picture has changed
+small = "other"
+shows = ["antenna"]
+
+[split]
+side-by-side = "MSTS01"
+off = "MSTS00"
+swap = "MSTS08"
+timeout = 3  # it answers once the picture has changed
+ad = "left"
+shows = ["antenna"]

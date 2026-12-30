@@ -1,0 +1,41 @@
+name = "StormAudio ISP processor, over the network"
+maker = "StormAudio"
+role = "audio"
+models = ["ISP Elite MK3", "ISP Core 16", "ISP.24 MK3", "ISP.32 MK3"]
+years = "2017 on"
+match = ['^ISP']
+status = "documented"
+sources = [
+    "StormAudio ISP TCP/IP API protocol v23 (firmware 4.6)",
+    "https://www.stormaudio.com/wp-content/uploads/2024/10/Stormaudio_isp_tcpip_api_protocol_fw4.6r1_v23.pdf#page=14",
+]
+cable = "None. It's over the network."
+notes = """
+Use mute. This table has no volume readback.
+"""
+
+[link]
+kind = "network"
+port = 23
+timeout = 1
+
+[format]
+kind = "text"
+after = "\n"
+reply_end = "\n"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "ssp.mute.on"
+mute_off = "ssp.mute.off"
+volume_up = "ssp.vol.up"
+volume_down = "ssp.vol.down"
+power_on = "ssp.power.on"
+power_off = "ssp.power.off"
+
+[queries]
+mute = { send = "ssp.mute", reply = '^ssp\.mute\.(on|off)$', on = "on" }
+
+[volume]
+step_time = 0.1

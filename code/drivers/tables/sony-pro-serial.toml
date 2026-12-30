@@ -1,0 +1,58 @@
+name = "Sony BRAVIA over RS-232C, 2013 on (Pro BRAVIA, and TVs with RS232C control)"
+maker = "Sony"
+models = ["KDL-65S990A", "FW-43BZ35J", "FW-55BZ35J", "FW-65BZ40H", "FW-75BZ40L", "FW-85BZ40H"]
+years = "2013–2020s"
+match = ['^FW-\d{2,3}B[ZU]\d']
+status = "documented"
+sources = [
+    "Sony Pro BRAVIA serial control and command definitions (pro-bravia.sony.net/remote-display-control/serial-control)",
+    "Sony KDL-65S990A manual, page 47 (the RS232C Control setting)",
+]
+cable = "A 3.5 mm stereo plug to a serial connector: the tip is from the TV, the ring to the TV, and the sleeve ground."
+setup = "Set Settings > Remotes & Accessories (or Remote control & accessories) > RS232C control to Via serial port."
+notes = """
+The commands are those of the 2007 TVs, plus questions about mute and volume. Sony doesn't say which home TVs answer
+those, so ./muter check drops what yours doesn't. There are no commands to turn the picture off, dim it, or show two.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+gap = 0.5
+
+[format]
+kind = "hex"
+checksum = "sum"
+reply_size = 3
+done = "70 00 70"
+already = "70 0[12] 7[12]"
+refused = "70 0[34] 7[34]"
+
+[commands]
+mute_on = "8C 00 06 03 01 01"
+mute_off = "8C 00 06 03 01 00"
+volume = "8C 00 05 03 01 {level:02X}"
+volume_up = "8C 00 05 03 00 00"
+volume_down = "8C 00 05 03 00 01"
+power_on = "8C 00 00 02 01"
+power_off = "8C 00 00 02 00"
+
+[queries]
+# A reply is 70 00, the data's length plus one, the data, and the checksum.
+mute = { send = "83 00 06 FF FF", reply = '70 00 02 (0[01])', on = "01", size = 5 }
+volume = { send = "83 00 05 FF FF", reply = '70 00 02 ([0-9A-F]{2})', base = 16, size = 5 }
+power = { send = "83 00 00 FF FF", reply = '70 00 02 ([0-9A-F]{2})', on = "01", size = 5 }
+input = { send = "83 00 02 FF FF", reply = '70 00 03 ([0-9A-F]{2} [0-9A-F]{2})', size = 6 }
+
+[volume]
+range = [0, 100]
+
+[inputs]
+video1 = { send = "8C 00 02 03 02 01", is = "02 01" }
+component1 = { send = "8C 00 02 03 03 01", is = "03 01" }
+hdmi1 = { send = "8C 00 02 03 04 01", is = "04 01" }
+hdmi2 = { send = "8C 00 02 03 04 02", is = "04 02" }
+hdmi3 = { send = "8C 00 02 03 04 03", is = "04 03" }
+hdmi4 = { send = "8C 00 02 03 04 04", is = "04 04" }
+pc = { send = "8C 00 02 03 05 01", is = "05 01" }

@@ -1,0 +1,51 @@
+name = "Russound multi-room amplifier or controller (RIO)"
+maker = "Russound"
+role = "audio"
+models = ["MCA-C3", "MCA-C5", "MCA-66", "MCA-88", "MCA-88X", "MBX-PRE", "MBX-AMP", "XSource", "XStream-X5", "XZone4",
+          "XZone70V", "ACA-E5", "SMZ8", "SMZ16-PRE"]
+match = ['^MCA-?(C3|C5|66|88X?)$', '^MBX-?(PRE|AMP)$', '^XSource', '^XStream-?X5', '^XZone', '^ACA-?E5', '^SMZ-?(8|16)']
+status = "reported"
+sources = [
+    "github.com/noahhusby/aiorussound (the commands, and the port)",
+    "github.com/openhab/openhab-addons, org.openhab.binding.russound (the replies, and the volume's range)",
+]
+cable = "None. It's over the network."
+setup = """
+Use the zone number for the speakers playing the TV audio. If you have several controllers, also set controller.
+For program_inputs, use the source number in the Russound app.
+"""
+notes = "Russound systems can become unstable with more than one app connected."
+
+[fields]
+controller = "1"
+zone = "1"
+
+[link]
+kind = "network"
+port = 9621
+timeout = 2
+
+[format]
+after = "\r"
+reply_end = "\n"
+done = "S"
+refused = "E .*"
+chatty = true
+
+[commands]
+mute_on = "EVENT C[{controller}].Z[{zone}]!ZoneMuteOn"
+mute_off = "EVENT C[{controller}].Z[{zone}]!ZoneMuteOff"
+volume = "EVENT C[{controller}].Z[{zone}]!KeyPress Volume {level}"
+volume_up = "EVENT C[{controller}].Z[{zone}]!KeyPress VolumeUp"
+volume_down = "EVENT C[{controller}].Z[{zone}]!KeyPress VolumeDown"
+power_on = "EVENT C[{controller}].Z[{zone}]!ZoneOn"
+power_off = "EVENT C[{controller}].Z[{zone}]!ZoneOff"
+
+[queries]
+mute = { send = "GET C[{controller}].Z[{zone}].mute", reply = '^S C\[{controller}\]\.Z\[{zone}\]\.mute="(\w+)"$', on = "ON" }
+volume = { send = "GET C[{controller}].Z[{zone}].volume", reply = '^S C\[{controller}\]\.Z\[{zone}\]\.volume="(\d+)"$' }
+power = { send = "GET C[{controller}].Z[{zone}].status", reply = '^S C\[{controller}\]\.Z\[{zone}\]\.status="(\w+)"$', on = "ON" }
+input = { send = "GET C[{controller}].Z[{zone}].currentSource", reply = '^S C\[{controller}\]\.Z\[{zone}\]\.currentSource="(\d+)"$' }
+
+[volume]
+range = [0, 50]

@@ -1,0 +1,49 @@
+name = "Panasonic VIERA plasma, Europe (TX-P50VT30, TX-P55VT50, TX-P50GT50, and similar)"
+maker = "Panasonic"
+models = ["TX-P42VT30", "TX-P50VT30", "TX-P55VT30", "TX-P65VT30", "TX-P50VT50", "TX-P55VT50", "TX-P65VT50",
+          "TX-P42GT30", "TX-P50GT30", "TX-P42GT50", "TX-P50GT50", "TX-PR50VT50", "TX-PR65VT30"]
+years = "2010–2012"
+match = ['^TX-PR?\d{2}[VG]T[35]0']
+status = "guessed"
+sources = [
+    "Panasonic TX-P50VT50E/J/T service manual PCZ1204081CE, pages 11 to 13 (serial settings, mute, volume, and power)",
+    "Crestron, Panasonic Plasma Displays v1.2 module help (what these sets can do over the port)",
+    "https://applicationmarket.crestron.com/content/Help/Panasonic/panasonicplasmadisplaysv1.2help.pdf",
+]
+cable = "Panasonic's M3 mini-jack to DE-9 conversion cable. It isn't included with the TV."
+notes = """
+Reference only. The framing and replies are guesses based on professional displays. Verify them against the
+exact model's protocol before enabling this table. For American plasmas (TC-), look at kind = "panasonic".
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+gap = 0.25
+
+[format]
+kind = "text"
+before = "\u0002"
+after = "\u0003"
+reply_end = "\u0003"
+strip = "\u0002\u0003"
+done = ".+"
+refused = "ER\\d+"
+
+[commands]
+mute_on = "AMT:1"
+mute_off = "AMT:0"
+volume = "AVL:{level:03d}"
+volume_up = "AUU"
+volume_down = "AUD"
+power_on = "PON"
+power_off = "POF"
+
+[queries]
+power = { send = "QPW", reply = '(\d)$', on = "1" }
+mute = { send = "QAM", reply = '^(?:QAM: *)?([01])$', on = "1" }
+volume = { send = "QAV", reply = '(\d+)$' }
+
+[volume]
+range = [0, 100]

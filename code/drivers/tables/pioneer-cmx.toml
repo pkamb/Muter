@@ -1,0 +1,72 @@
+name = "Pioneer professional plasma (PDP-425CMX, PDP-427CMX, PDP-505CMX, PDP-507CMX)"
+maker = "Pioneer"
+models = ["PDP-425CMX", "PDP-427CMX", "PDP-434CMX", "PDP-435CMX", "PDP-505CMX", "PDP-507CMX", "PDP-615CMX"]
+years = "2004–2008"
+match = ['^PDP-\d{3}CMX', '^PDP-\d{3}MX']
+status = "documented"
+sources = [
+    "Pioneer PDP-427CMX operating instructions, RS-232C command list (manualsdir.com, page 267)",
+    "Pioneer PDP-425CMX operating instructions (manuals.plus)",
+    "https://www.manualsdir.com/manuals/186778/pioneer-pdp-427cmx.html?page=267",
+]
+cable = "A straight serial cable."
+setup = "In the Integrator menu (MENU, then POWER within 3 seconds), set the RS-232C mode to RS-232C, not SR+."
+notes = """
+The second picture can be any input, and the sound can come from either picture. The swap command (MSTS08) is from
+Pioneer's home TVs, not from this document, so test it with ./muter try screen=pip. The manual asks for a wait of 6
+seconds after some commands.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1.5  # it mostly answers at once, but the odd answer is a second late
+
+[format]
+kind = "text"
+before = "\u0002**"
+after = "\u0003"
+reply_end = "\u0003"
+strip = "\u0002\u0003"
+done = "{sent}"
+already = "XXX"
+refused = "ERR"
+
+[commands]
+mute_on = "AMTS01"
+mute_off = "AMTS00"
+volume = "VOL{level:03d}"
+blank_on = "PMTS01"
+blank_off = "PMTS00"
+power_on = "PON"
+power_off = "POF"
+
+[volume]
+range = [0, 42]
+
+[screen]
+blank = "video"
+
+[inputs]
+"input 1" = "INPS01"
+"input 2" = "INPS02"
+"input 3" = "INPS03"
+"input 4" = "INPS04"
+"input 5" = "INPS05"
+
+[pip]
+places = { bottom-right = "MSTS02", top-right = "MSTS03", top-left = "MSTS04", bottom-left = "MSTS05" }
+off = "MSTS00"
+swap = "MSTS08"
+timeout = 3  # it answers once the picture has changed
+small = "other"
+source = { "input 1" = "SSIS01", "input 2" = "SSIS02", "input 3" = "SSIS03", "input 4" = "SSIS04", "input 5" = "SSIS05" }
+sizes = { small = "MSSS01", medium = "MSSS02", large = "MSSS04" }
+
+[split]
+side-by-side = "MSTS01"
+off = "MSTS00"
+swap = "MSTS08"
+timeout = 3  # it answers once the picture has changed
+ad = "left"
+source = { "input 1" = "SSIS01", "input 2" = "SSIS02", "input 3" = "SSIS03", "input 4" = "SSIS04", "input 5" = "SSIS05" }

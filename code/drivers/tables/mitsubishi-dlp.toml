@@ -1,0 +1,57 @@
+name = "Mitsubishi DLP and LCD TV (WD-65737, WD-73837, LT-46149, and similar)"
+maker = "Mitsubishi"
+models = ["WD-52628", "WD-62628", "WD-65737", "WD-73737", "WD-65837", "WD-73837", "WD-82837", "WD-60737",
+          "WD-65735", "WD-73735", "LT-37131", "LT-40133", "LT-46149", "LT-52149"]
+years = "2003–2009"
+match = ['^WD-?\d{2}[5-8]\d{2}', '^LT-?\d{2}1\d{2}', '^L65-A90']
+status = "documented"
+sources = [
+    "Mitsubishi Television 2003-2009 RS-232C Communication Specification (Mitsubishi Digital Electronics America, 2009; content.abt.com/documents/22718/wd82837_rs232c.pdf)",
+]
+cable = "A null-modem (crossed) serial cable."
+notes = """
+The TV needs odd parity, and answers nothing without it. Mute is one key that flips, and the TV can't say whether it's
+muted, so Muter keeps count. The volume only moves in steps. The TV reports its input, so Muter can switch to its card
+and back. The document leaves out plasmas, and LCDs with a separate media box. DLPs from 2010 on may differ.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+parity = "odd"
+timeout = 1
+
+[format]
+kind = "hex"
+before = "DF 80 70 F8"
+checksum = "not-sum"
+reply_length = [4, 6]
+done = '7F 70 80 F8 [0-9A-F]{2} [0-9A-F]{2} [0-9A-F]{2} 00.*'
+refused = '7F 70 80 F8 [0-9A-F]{2} [0-9A-F]{2} [0-9A-F]{2} 81.*'
+
+[commands]
+mute_toggle = "02 08 00"
+volume_up = "02 08 01"
+volume_down = "02 08 02"
+power_on = "02 00 00"
+power_off = "02 00 01"
+
+[queries]
+power = { send = "02 00 80", reply = '7F 70 80 F8 04 00 80 00 ([0-9A-F]{2})', on = "01" }
+input = { send = "02 01 80", reply = '7F 70 80 F8 04 01 80 00 ([0-9A-F]{2})' }
+
+[inputs]
+"input 1" = { send = "03 01 00 01", is = "01" }
+"input 2" = { send = "03 01 00 02", is = "02" }
+"input 3" = { send = "03 01 00 03", is = "03" }
+"input 4" = { send = "03 01 00 04", is = "04" }
+"input 5" = { send = "03 01 00 05", is = "05" }
+"antenna a" = { send = "03 01 00 06", is = "06" }
+"antenna b" = { send = "03 01 00 07", is = "07" }
+"component 1" = { send = "03 01 00 09", is = "09" }
+"component 2" = { send = "03 01 00 0A", is = "0A" }
+"hdmi 1" = { send = "03 01 00 23", is = "23" }
+"hdmi 2" = { send = "03 01 00 21", is = "21" }
+"hdmi 3" = { send = "03 01 00 0C", is = "0C" }
+"hdmi 4" = { send = "03 01 00 0D", is = "0D" }
+pc = { send = "03 01 00 20", is = "20" }

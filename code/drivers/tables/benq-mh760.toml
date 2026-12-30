@@ -1,0 +1,33 @@
+name = "BenQ MH760 projector speaker over RS-232 or LAN"
+maker = "BenQ"
+role = "projector"
+models = ["MH760"]
+status = "documented"
+sources = ["https://esupportdownload.benq.com/esupport/PROJECTOR/Control%20Protocols/MH760/MH760_RS232%20Control%20Guide_0_Windows10_Windows7_Windows8.pdf#page=8"]
+cable = "None over the network. Or a crossover serial cable."
+setup = "Over the network, set host. Over the cable, set baud to match the projector's menu."
+notes = """
+This controls the projector's own speaker. For other speakers, use their device. The guide doesn't show what the
+projector answers when asked whether it's muted, so check that on yours.
+"""
+
+[link]
+kind = "serial"
+baud = 9600
+network_port = 8000
+gap = 0.2
+
+[format]
+before = "\r"
+after = "\r"
+reply_end = "\r"
+strip = ">\r\n "
+chatty = true
+confirms = false
+
+[commands]
+mute_on = "*mute=on#"
+mute_off = "*mute=off#"
+
+[queries]
+mute = { send = "*mute=?#", reply = '^\*?mute=(on|off)#?$', on = "on" }

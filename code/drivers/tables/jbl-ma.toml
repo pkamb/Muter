@@ -1,0 +1,41 @@
+name = "JBL MA series AV receiver (MA510, MA710, MA7100HP, MA9100HP), over the network"
+maker = "JBL"
+role = "audio"
+models = ["MA510", "MA710", "MA7100HP", "MA9100HP"]
+years = "2024 on"
+match = ['^MA ?(510|710|7100HP|9100HP)$']
+status = "documented"
+sources = [
+    "JBL MA series IP control protocol V1.7",
+    "https://id.jbl.com/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw41ddb1a8/pdfs/IPControl_MA_Series_v17.pdf",
+]
+cable = "None. It's over the network."
+setup = "In the receiver's setup, set standby to Normal. In Green standby it doesn't answer."
+notes = """
+Commands are bytes: 23, a command, the length of the data, the data, and 0D. Replies start with 02 23, or just 23. The
+volume is 0 to 99.
+"""
+
+[link]
+kind = "network"
+port = 50000
+timeout = 1
+gap = 0.05
+
+[format]
+kind = "hex"
+reply_end = "0D"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "23 07 01 01 0D"
+mute_off = "23 07 01 00 0D"
+volume = "23 06 01 {level:02X} 0D"
+
+[queries]
+mute = { send = "23 07 01 F0 0D", reply = '^(?:02 )?23 07 00 01 (0[01]) 0D$', on = "01" }
+volume = { send = "23 06 01 F0 0D", reply = '^(?:02 )?23 06 00 01 (\w\w)(?: 0D)?$', base = 16 }
+
+[volume]
+range = [0, 99]

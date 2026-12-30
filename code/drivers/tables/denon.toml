@@ -1,0 +1,60 @@
+name = "Denon and Marantz AV receiver over the network or RS-232 (AVR-X, AVR-S, SR, NR, AV, and similar)"
+maker = "Denon"
+role = "audio"
+brands = ["marantz"]
+models = ["AVR-X1600H", "AVR-X2700H", "AVR-X3700H", "AVR-X4500H", "AVR-S760H", "AVR-X3400H", "SR5015", "SR6015",
+          "SR7015", "NR1711", "AV7706", "CINEMA 50", "CINEMA 70s"]
+years = "2010 on"
+match = ['^AVR-?[XS]?\d{3,4}', '^(SR|NR|AV)\d{4}', '^AVC-', '^CINEMA ?\d{2}']
+status = "documented"
+sources = [
+    "Denon AVR control protocol Ver.06 (AVR-Xx100 series)",
+    "github.com/ol-iver/denonavr (telnet commands and replies)",
+    "https://downloads.denon.com/documentmaster/us/avr987serialprotocol.pdf (an older model, with zones)",
+]
+cable = "None over the network. Or a straight serial cable, if the receiver has an RS-232 port."
+setup = """
+On the receiver, set Setup > Network > Network Control (IP Control on Marantz) to Always On, so it answers in standby.
+It takes one network connection at a time. If another app needs that, such as Home Assistant's telnet option, use
+kind = "home-assistant" instead. If the TV sometimes uses its own speakers, set program_inputs to the receiver's
+inputs that carry the TV's sound, such as ["TV", "SAT/CBL"]. Then Muter knows which of the two to mute. This is for
+the main zone only. For Zone 2, set mute = "Z2MU" and vol = "Z2".
+"""
+notes = """
+The receiver also reports changes made with the remote or the knob, so Muter skips lines it didn't ask for (chatty).
+The volume is 0 to 98, and 80 is 0 dB. Three digits mean half a step (MV805), which Muter rounds down. To hide the
+receiver's volume bar on the TV, turn off Setup > Video > On-Screen Display > Volume.
+"""
+fields = { mute = "MU", vol = "MV" }
+
+[link]
+kind = "serial"
+baud = 9600
+timeout = 1
+gap = 0.05
+network_port = 23
+
+[format]
+kind = "text"
+after = "\r"
+reply_end = "\r"
+confirms = false
+chatty = true
+
+[commands]
+mute_on = "{mute}ON"
+mute_off = "{mute}OFF"
+volume = "{vol}{level:02}"
+volume_up = "{vol}UP"
+volume_down = "{vol}DOWN"
+power_on = "PWON"
+power_off = "PWSTANDBY"
+
+[queries]
+mute = { send = "{mute}?", reply = '^{mute}(ON|OFF)$', on = "ON" }
+volume = { send = "{vol}?", reply = '^{vol}(\d\d)\d?$' }
+power = { send = "ZM?", reply = '^ZM(ON|OFF)$', on = "ON" }
+input = { send = "SI?", reply = '^SI(.+)$' }
+
+[volume]
+range = [0, 98]

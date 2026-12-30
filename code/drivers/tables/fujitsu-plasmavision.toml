@@ -1,0 +1,61 @@
+name = "Fujitsu Plasmavision (P50XHA10, P42HHA, P42VHA, and similar)"
+maker = "Fujitsu"
+models = ["P50XHA10WS", "P50XHA10AS", "P50XHA10US", "P42VHA51W", "P42HHA", "P42XHA58E", "P50XHA58E",
+          "P50XHA40U", "P55XHA40U", "P63XHA40W", "P42VHA40W", "P42HHA40W"]
+years = "2000–2006"
+match = ['^P\d{2}[VXH]HA\d']
+status = "documented"
+driver = "drivers.fujitsu:Fujitsu"  # mute is a flag on the volume, which a table can't say
+sources = [
+    "Fujitsu General, P50XHA10WS/AS/US Communication Specification, 2002-12-12 (2150.com/files/rs232_commands_P50XHA10.pdf)",
+]
+cable = "A straight serial cable with all nine pins wired, since the display needs RTS and CTS."
+notes = """
+Each command needs a session: @G opens it, %A0400 keeps the remote and the buttons working during it, and @Q closes
+it. The volume is 0 to 40. Mute is a flag added to the volume (40 in hex), so Muter reads the volume and sends it back
+with the flag. Dimming uses the luminance (40% to 100%), in the Fine picture mode. These commands are from the
+P50XHA10's document, so later models may differ.
+"""
+
+[link]
+kind = "serial"
+baud = 4800
+flow = "rtscts"
+timeout = 2
+
+[format]
+kind = "text"
+after = "\r"
+reply_end = "\r"
+done = '@S.*'
+refused = '@E.*'
+session_start = ["@G", "%A0400"]
+session_end = ["@Q"]
+
+[commands]
+volume = "%A22{level:02X}"
+messages_off = "%A0100"
+messages_on = "%A0101"
+power_on = "%A0001"
+power_off = "%A0000"
+
+[queries]
+volume = { send = "%A2280", reply = '@S([0-9A-F]{2})', base = 16 }
+power = { send = "%A0080", reply = '@S(\d\d)', on = "01" }
+input = { send = "%A1080", reply = '@S(\d\d)' }
+backlight = { send = "%A1393", reply = '@S([0-9A-F]{2})', base = 16 }
+
+[volume]
+range = [0, 40]
+
+[screen]
+backlight = "%A1313{level:02X}"
+backlight_range = [8, 20]  # 40% to 100%, in 5% steps
+
+[inputs]
+"rgb 1" = { send = "%A1002", is = "02" }  # DVI
+"rgb 2" = { send = "%A1000", is = "00" }  # D-sub
+"video 1" = { send = "%A1012", is = "12" }  # composite
+"video 2" = { send = "%A1014", is = "14" }  # S-video
+"video 3" = { send = "%A1011", is = "11" }  # component
+"video 4" = { send = "%A1010", is = "10" }  # component
